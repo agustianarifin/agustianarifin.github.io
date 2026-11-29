@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" fill="none">
+  <rect width="800" height="520" fill="#0D0D11" />
+  <rect x="24" y="24" width="752" height="472" stroke="#E5C158" stroke-opacity="0.35" stroke-width="1.5" />
+  <!-- Viewport Header -->
+  <rect x="48" y="48" width="704" height="42" fill="#15151C" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="68" y="74" fill="#F5F2EB" font-family="monospace" font-size="13" letter-spacing="1.5">SIT DISNAKER KAB. MADIUN // JOB PORTAL, CV BUILDER &amp; LMS</text>
+  <text x="600" y="74" fill="#E5C158" font-family="monospace" font-size="12">REACT 19 + PDF QR</text>
+
+  <!-- Central Document & Career Engine Diagram -->
+  <rect x="245" y="114" width="310" height="274" fill="#15151E" stroke="#E5C158" stroke-width="1.8" />
+  <text x="268" y="144" fill="#E5C158" font-family="monospace" font-size="11">CV &amp; PORTFOLIO BUILDER WORKSPACE</text>
+  <rect x="268" y="162" width="264" height="62" fill="#1B1B26" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="284" y="188" fill="#F5F2EB" font-family="sans-serif" font-size="14" font-weight="bold">Profil Kompetensi &amp; Riwayat Karir</text>
+  <text x="284" y="208" fill="#C4BEB2" font-family="monospace" font-size="11">Identity + Education + Skill Matrix</text>
+
+  <rect x="268" y="238" width="264" height="62" fill="#1B1B26" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="284" y="264" fill="#F5F2EB" font-family="sans-serif" font-size="14" font-weight="bold">Streamed PDF &amp; Public Share Link</text>
+  <text x="284" y="284" fill="#C4BEB2" font-family="monospace" font-size="11">CvPdfRenderer + Browsershot Engine</text>
+
+  <rect x="268" y="314" width="264" height="54" fill="#1B1B26" stroke="#E5C158" stroke-opacity="0.5" />
+  <text x="284" y="346" fill="#E5C158" font-family="monospace" font-size="11">QR Certificate Verification Center</text>
+
+  <!-- Left Inspector Panel -->
+  <rect x="48" y="114" width="175" height="274" fill="#14141B" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="64" y="142" fill="#E5C158" font-family="monospace" font-size="11">MODUL TALENTA</text>
+  <text x="64" y="172" fill="#F5F2EB" font-family="monospace" font-size="12">+ JobPortal</text>
+  <text x="76" y="196" fill="#C4BEB2" font-family="monospace" font-size="11">|- CompanyVerify</text>
+  <text x="76" y="218" fill="#C4BEB2" font-family="monospace" font-size="11">|- JobApplication</text>
+  <text x="64" y="248" fill="#F5F2EB" font-family="monospace" font-size="12">+ PortfolioBlock</text>
+  <text x="76" y="272" fill="#E5C158" font-family="monospace" font-size="11">|- DragAndDrop</text>
+  <text x="64" y="302" fill="#F5F2EB" font-family="monospace" font-size="12">+ ServiceCatalog</text>
+  <text x="64" y="332" fill="#F5F2EB" font-family="monospace" font-size="12">+ JobFairEvent</text>
+
+  <!-- Right LMS & CBT Panel -->
+  <rect x="577" y="114" width="175" height="274" fill="#14141B" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="593" y="142" fill="#E5C158" font-family="monospace" font-size="11">VOKASI &amp; CBT</text>
+  <text x="593" y="170" fill="#F5F2EB" font-family="sans-serif" font-size="13" font-weight="bold">E-Learning LMS</text>
+  <text x="593" y="192" fill="#C4BEB2" font-family="monospace" font-size="11">Course &amp; Classroom</text>
+  <rect x="593" y="216" width="143" height="68" fill="#1B1B24" stroke="#E5C158" stroke-opacity="0.4" />
+  <text x="605" y="240" fill="#E5C158" font-family="monospace" font-size="11">EXAMROOM CBT</text>
+  <text x="605" y="262" fill="#F5F2EB" font-family="monospace" font-size="11">Auto-Score &amp; Rank</text>
+  <text x="593" y="318" fill="#C4BEB2" font-family="monospace" font-size="11">Peta Sebaran Kerja</text>
+  <text x="593" y="340" fill="#E5C158" font-family="monospace" font-size="11">Leaflet Distribution</text>
+
+  <!-- Bottom Caption -->
+  <rect x="48" y="412" width="704" height="58" fill="#13131A" stroke="#E5C158" stroke-opacity="0.28" />
+  <text x="68" y="446" fill="#F5F2EB" font-family="monospace" font-size="12">STACK: Laravel 13 | React 19 | TypeScript | Inertia.js v3 | shadcn/ui | Browsershot PDF</text>
+</svg>

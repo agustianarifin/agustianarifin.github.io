@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" fill="none">
+  <rect width="800" height="520" fill="#0D0D11" />
+  <rect x="24" y="24" width="752" height="472" stroke="#E5C158" stroke-opacity="0.35" stroke-width="1.5" />
+  <rect x="48" y="48" width="704" height="44" fill="#15151C" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="68" y="75" fill="#F5F2EB" font-family="monospace" font-size="13" letter-spacing="1.5">KOPERASI BANK DIFABEL YOGYAKARTA // SISTEM AKUNTANSI WEB</text>
+  <text x="605" y="75" fill="#E5C158" font-family="monospace" font-size="12">JURNAL DINAMISIA</text>
+
+  <!-- Left Ledger Structure -->
+  <rect x="48" y="112" width="310" height="276" fill="#15141A" stroke="#E5C158" stroke-opacity="0.45" />
+  <text x="70" y="142" fill="#E5C158" font-family="monospace" font-size="11">DIGITALISASI PEMBUKUAN KOPERASI</text>
+  <rect x="70" y="158" width="266" height="190" fill="#1D1B22" stroke="#E5C158" stroke-opacity="0.3" />
+  <rect x="88" y="180" width="230" height="24" fill="#E5C158" fill-opacity="0.15" stroke="#E5C158" />
+  <text x="98" y="196" fill="#F5F2EB" font-family="monospace" font-size="11">Jurnal Umum &amp; Simpan Pinjam</text>
+  <rect x="88" y="216" width="230" height="24" fill="#E5C158" fill-opacity="0.1" stroke="#C4BEB2" stroke-opacity="0.5" />
+  <text x="98" y="232" fill="#C4BEB2" font-family="monospace" font-size="11">Buku Besar &amp; Neraca Saldo</text>
+  <rect x="88" y="252" width="230" height="24" fill="#E5C158" fill-opacity="0.15" stroke="#E5C158" />
+  <text x="98" y="268" fill="#F5F2EB" font-family="monospace" font-size="11">Laporan Arus Kas &amp; SHU</text>
+  <rect x="88" y="288" width="230" height="24" fill="#E5C158" fill-opacity="0.1" stroke="#C4BEB2" stroke-opacity="0.5" />
+  <text x="98" y="304" fill="#C4BEB2" font-family="monospace" font-size="11">Otorisasi Pengurus &amp; Anggota</text>
+  <text x="88" y="334" fill="#E5C158" font-family="monospace" font-size="11">DOI: 10.31849/dinamisia.v8i5.21395</text>
+
+  <!-- Right Accounting & Publication Pipeline -->
+  <rect x="382" y="112" width="370" height="276" fill="#13131A" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="406" y="142" fill="#E5C158" font-family="monospace" font-size="11">ARSITEKTUR &amp; DAMPAK IMPLEMENTASI</text>
+  <rect x="406" y="162" width="322" height="60" fill="#191922" stroke="#E5C158" stroke-opacity="0.35" />
+  <text x="422" y="188" fill="#F5F2EB" font-family="sans-serif" font-size="14" font-weight="bold">Otomatisasi Siklus Akuntansi Koperasi</text>
+  <text x="422" y="208" fill="#C4BEB2" font-family="monospace" font-size="11">Menggantikan pencatatan buku manual ke MySQL</text>
+
+  <rect x="406" y="238" width="322" height="60" fill="#191922" stroke="#C4BEB2" stroke-opacity="0.25" />
+  <text x="422" y="264" fill="#F5F2EB" font-family="sans-serif" font-size="14" font-weight="bold">Optimasi Relasi Eloquent ORM &amp; RBAC</text>
+  <text x="422" y="284" fill="#C4BEB2" font-family="monospace" font-size="11">Rekapitulasi transaksi cepat &amp; isolasi hak akses</text>
+
+  <rect x="406" y="314" width="322" height="54" fill="#191922" stroke="#C4BEB2" stroke-opacity="0.25" />
+  <text x="422" y="346" fill="#E5C158" font-family="monospace" font-size="11">Kolaborasi Riset Universitas Ahmad Dahlan (UAD)</text>
+
+  <rect x="48" y="408" width="704" height="64" fill="#13131A" stroke="#E5C158" stroke-opacity="0.28" />
+  <text x="70" y="445" fill="#F5F2EB" font-family="monospace" font-size="12">STACK: Laravel | PHP | MySQL | Eloquent ORM | Role-Based Access Control | Tailwind CSS</text>
+</svg>

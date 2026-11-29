@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+  --font-display: var(--font-sans);
+  --font-num: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  --bg-obsidian: #f8f9fb;
+  --bg-surface: #f1f3f7;
+  --bg-card: #ffffff;
+  --bg-card-hover: #ffffff;
+  --border-glass: #e4e7ec;
+  --border-glass-strong: #cbd2dd;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display,
+.font-editorial,
+.font-num,
+.font-mono-code {
+  font-family: var(--font-sans);
+}
+
+/* Base interactive cursor rule required by R-39 */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px dashed #0f172a;
+  outline-offset: 3px;
+}
+
+/* v3 Signature Sliding Highlight Link */
+.highlight-link {
+  display: inline-block;
+  position: relative;
+  font-weight: 600;
+  color: #0f172a;
+  padding: 0 2px;
+  box-shadow: inset 0 -2px 0 0 #0f172a;
+  transition:
+    box-shadow 0.24s cubic-bezier(0.645, 0.045, 0.355, 1),
+    color 0.24s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.highlight-link:hover,
+.highlight-link:focus-visible {
+  box-shadow: inset 0 -1.6em 0 0 #0f172a;
+  color: #ffffff;
+}
+
+/* v4 Signature Triangle Bullet List (ul.fancy-list) */
+.fancy-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.fancy-list li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.fancy-list li::before {
+  content: "▹";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+/* v4 Signature Offset Hard-Shadow Button */
+.v4-offset-btn {
+  transition:
+    transform 0.22s cubic-bezier(0.645, 0.045, 0.355, 1),
+    box-shadow 0.22s cubic-bezier(0.645, 0.045, 0.355, 1),
+    background-color 0.22s ease,
+    color 0.22s ease;
+}
+
+.v4-offset-btn:hover,
+.v4-offset-btn:focus-visible {
+  transform: translate(-3px, -3px);
+  box-shadow: 4px 4px 0 0 #0f172a;
+}
+
+.v4-offset-btn:active {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 0 #0f172a;
+}
+
+/* Vaul / Antislop Drawer Stagger & Spring Animations */
+@keyframes drawerItemReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes drawerImageReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.drawer-stagger-item {
+  opacity: 0;
+  animation: drawerItemReveal 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drawer-image-reveal {
+  animation: drawerImageReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

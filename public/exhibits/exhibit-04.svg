@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" fill="none">
+  <rect width="800" height="520" fill="#0D0D11" />
+  <rect x="24" y="24" width="752" height="472" stroke="#E5C158" stroke-opacity="0.35" stroke-width="1.5" />
+  <rect x="48" y="48" width="704" height="44" fill="#15151C" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="68" y="75" fill="#F5F2EB" font-family="monospace" font-size="13" letter-spacing="1.5">SIT PERDAGKOPUM KAB. MADIUN // GIS UMKM &amp; MARKETPLACE</text>
+  <text x="605" y="75" fill="#E5C158" font-family="monospace" font-size="12">SPATIAL + ANALYTICS</text>
+
+  <!-- GIS UMKM Cluster Map Canvas -->
+  <rect x="48" y="112" width="460" height="276" fill="#12131A" stroke="#E5C158" stroke-opacity="0.4" />
+  <text x="70" y="140" fill="#E5C158" font-family="monospace" font-size="11">PETA SEBARAN UMKM, KOPERASI &amp; LEGALITAS USAHA</text>
+  <!-- District Cluster Arcs -->
+  <path d="M 95 295 Q 210 165 330 245 T 465 190" stroke="#E5C158" stroke-width="2" stroke-dasharray="6 4" fill="none" />
+  <path d="M 135 335 Q 260 280 410 320" stroke="#C4BEB2" stroke-opacity="0.5" stroke-width="1.5" fill="none" />
+  <circle cx="95" cy="295" r="7" fill="#E5C158" />
+  <text x="72" y="320" fill="#F5F2EB" font-family="monospace" font-size="11">KEC. CARUBAN</text>
+  <circle cx="330" cy="245" r="7" fill="#E5C158" />
+  <text x="285" y="272" fill="#F5F2EB" font-family="monospace" font-size="11">KEC. MEJAYAN</text>
+  <circle cx="465" cy="190" r="7" fill="#E5C158" />
+  <text x="395" y="172" fill="#F5F2EB" font-family="monospace" font-size="11">KEC. WUNGU</text>
+
+  <!-- Right Business & Marketplace Stream -->
+  <rect x="528" y="112" width="224" height="276" fill="#14141C" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="548" y="142" fill="#E5C158" font-family="monospace" font-size="11">MODUL PEMBERDAYAAN</text>
+  <rect x="548" y="160" width="184" height="62" fill="#191923" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="562" y="185" fill="#F5F2EB" font-family="sans-serif" font-size="13" font-weight="bold">Legalitas &amp; SPJ Usaha</text>
+  <text x="562" y="207" fill="#C4BEB2" font-family="monospace" font-size="11">Verifikasi NIB &amp; Omzet</text>
+
+  <rect x="548" y="236" width="184" height="62" fill="#191923" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="562" y="261" fill="#F5F2EB" font-family="sans-serif" font-size="13" font-weight="bold">Etalase Produk UMKM</text>
+  <text x="562" y="283" fill="#C4BEB2" font-family="monospace" font-size="11">Click &amp; View Analytics</text>
+
+  <rect x="548" y="312" width="184" height="56" fill="#191923" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="562" y="344" fill="#E5C158" font-family="monospace" font-size="11">On-Demand Marker Limit</text>
+
+  <rect x="48" y="408" width="704" height="64" fill="#13131A" stroke="#E5C158" stroke-opacity="0.28" />
+  <text x="70" y="445" fill="#F5F2EB" font-family="monospace" font-size="12">STACK: Laravel 13 | React 19 | TypeScript | Inertia.js v3 | Leaflet GIS | PhpSpreadsheet</text>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" fill="none">
+  <defs>
+    <radialGradient id="spotMain" cx="50%" cy="15%" r="75%">
+      <stop offset="0%" stop-color="#E5C158" stop-opacity="0.32" />
+      <stop offset="45%" stop-color="#E5C158" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0A0A0C" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="brassStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E1A4" />
+      <stop offset="50%" stop-color="#E5C158" />
+      <stop offset="100%" stop-color="#8C6D1F" />
+    </linearGradient>
+    <linearGradient id="floorReflect" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#18181F" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#0A0A0C" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="600" fill="#0A0A0C" />
+  <rect width="960" height="600" fill="url(#spotMain)" />
+
+  <!-- Perspective corridor floor -->
+  <polygon points="0,600 960,600 620,360 340,360" fill="url(#floorReflect)" />
+  <line x1="0" y1="600" x2="340" y2="360" stroke="#E5C158" stroke-opacity="0.35" stroke-width="1.5" />
+  <line x1="960" y1="600" x2="620" y2="360" stroke="#E5C158" stroke-opacity="0.35" stroke-width="1.5" />
+  <line x1="220" y1="600" x2="410" y2="360" stroke="#E5C158" stroke-opacity="0.15" stroke-width="1" />
+  <line x1="740" y1="600" x2="550" y2="360" stroke="#E5C158" stroke-opacity="0.15" stroke-width="1" />
+  <line x1="480" y1="600" x2="480" y2="360" stroke="#E5C158" stroke-opacity="0.22" stroke-width="1" />
+
+  <!-- Perspective ceiling lines -->
+  <line x1="0" y1="0" x2="340" y2="180" stroke="#E5C158" stroke-opacity="0.25" stroke-width="1" />
+  <line x1="960" y1="0" x2="620" y2="180" stroke="#E5C158" stroke-opacity="0.25" stroke-width="1" />
+
+  <!-- Outer Archway 1 -->
+  <path d="M 90 540 L 90 140 A 390 120 0 0 1 870 140 L 870 540" stroke="url(#brassStroke)" stroke-opacity="0.45" stroke-width="2" />
+  <!-- Mid Archway 2 -->
+  <path d="M 210 455 L 210 165 A 270 90 0 0 1 750 165 L 750 455" stroke="url(#brassStroke)" stroke-opacity="0.6" stroke-width="1.5" />
+  <!-- Inner Archway 3 -->
+  <path d="M 300 390 L 300 185 A 180 65 0 0 1 660 185 L 660 390" stroke="url(#brassStroke)" stroke-opacity="0.75" stroke-width="1.5" />
+
+  <!-- Vanishing point monolith -->
+  <rect x="440" y="210" width="80" height="150" fill="#121216" stroke="url(#brassStroke)" stroke-width="1.5" />
+  <circle cx="480" cy="265" r="18" stroke="#E5C158" stroke-width="1.5" fill="none" />
+  <line x1="458" y1="305" x2="502" y2="305" stroke="#F5F2EB" stroke-opacity="0.7" stroke-width="2" />
+  <line x1="466" y1="320" x2="494" y2="320" stroke="#C4BEB2" stroke-opacity="0.5" stroke-width="1.5" />
+
+  <!-- Left Wall Framed Exhibit in Perspective -->
+  <polygon points="120,175 265,205 265,395 120,455" fill="#14141A" stroke="url(#brassStroke)" stroke-width="2.5" />
+  <polygon points="135,192 252,216 252,380 135,432" fill="#0D0D12" stroke="#E5C158" stroke-opacity="0.3" stroke-width="1" />
+  <line x1="150" y1="240" x2="235" y2="255" stroke="#E5C158" stroke-width="2" />
+  <rect x="150" y="270" width="85" height="65" fill="#E5C158" fill-opacity="0.12" stroke="#E5C158" stroke-opacity="0.5" />
+  <!-- Left Wall Plaque -->
+  <polygon points="274,325 302,328 302,368 274,375" fill="#181820" stroke="#E5C158" stroke-opacity="0.6" stroke-width="1" />
+
+  <!-- Right Wall Framed Exhibit in Perspective -->
+  <polygon points="840,175 695,205 695,395 840,455" fill="#14141A" stroke="url(#brassStroke)" stroke-width="2.5" />
+  <polygon points="825,192 708,216 708,380 825,432" fill="#0D0D12" stroke="#E5C158" stroke-opacity="0.3" stroke-width="1" />
+  <line x1="810" y1="240" x2="725" y2="255" stroke="#E5C158" stroke-width="2" />
+  <circle cx="766" cy="312" r="28" fill="#E5C158" fill-opacity="0.12" stroke="#E5C158" stroke-opacity="0.6" stroke-width="1.5" />
+  <!-- Right Wall Plaque -->
+  <polygon points="686,325 658,328 658,368 686,375" fill="#181820" stroke="#E5C158" stroke-opacity="0.6" stroke-width="1" />
+
+  <!-- Overhead Track Spotlights -->
+  <circle cx="190" cy="70" r="6" fill="#F5E1A4" />
+  <polygon points="190,76 105,460 280,410" fill="#E5C158" fill-opacity="0.07" />
+  <circle cx="770" cy="70" r="6" fill="#F5E1A4" />
+  <polygon points="770,76 680,410 855,460" fill="#E5C158" fill-opacity="0.07" />
+  <circle cx="480" cy="52" r="5" fill="#F5E1A4" />
+  <polygon points="480,58 415,365 545,365" fill="#E5C158" fill-opacity="0.09" />
+</svg>
