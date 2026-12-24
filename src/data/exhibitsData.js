@@ -1,9 +1,9 @@
 export const NAV_SECTIONS = [
-  { id: 'tentang', label: 'Tentang' },
-  { id: 'pengalaman', label: 'Pengalaman' },
-  { id: 'proyek', label: 'Proyek' },
-  { id: 'produk', label: 'Produk' },
-  { id: 'kontak', label: 'Kontak' },
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'project', label: 'Project' },
+  { id: 'product', label: 'Product' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 export const CURATOR_PROFILE = {

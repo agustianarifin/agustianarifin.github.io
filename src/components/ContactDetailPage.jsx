@@ -248,9 +248,9 @@ export default function ContactDetailPage({
                 <strong className="font-semibold text-[var(--text-secondary)]">
                   React, Tailwind CSS, Three.js, dan View Transitions API
                 </strong>
-                . Seluruh tipografi menggunakan{' '}
+                . Tipografi memadukan{' '}
                 <strong className="font-semibold text-[var(--text-secondary)]">
-                  Inter
+                  Helvetica, Inter, dan Mulish
                 </strong>
                 .
               </p>

@@ -67,9 +67,9 @@ export default function ContactSection({ email, onOpenDetail }) {
 
   return (
     <section
-      id="kontak"
+      id="contact"
       aria-labelledby="heading-kontak"
-      className="flex scroll-mt-20 flex-col justify-between gap-5 py-10 lg:min-h-dvh lg:scroll-mt-0 lg:py-16"
+      className="flex scroll-mt-24 flex-col justify-between gap-5 py-16 lg:py-24"
     >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -318,8 +318,8 @@ export default function ContactSection({ email, onOpenDetail }) {
                 : 'Siapkan & Kirim Pesan'}
             </button>
 
-            <span className="text-[11px] text-[var(--text-muted)]">
-              React · Tailwind CSS · Three.js · Inter
+            <span className="font-ui text-[11px] text-[var(--text-muted)]">
+              React · Tailwind CSS · Three.js · Helvetica / Inter / Mulish
             </span>
           </div>
         </form>

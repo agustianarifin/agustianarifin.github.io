@@ -195,7 +195,7 @@ export default function ExperienceDetailPage({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('proyek')}
+            onClick={() => onNavigateSection('project')}
             className="btn-crystal-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
           >
             <span>Lanjut ke Proyek</span>

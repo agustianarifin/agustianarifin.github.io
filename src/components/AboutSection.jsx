@@ -28,9 +28,9 @@ export default function AboutSection({ skillCategories, onOpenDetail }) {
 
   return (
     <section
-      id="tentang"
+      id="about"
       aria-labelledby="heading-tentang"
-      className="flex scroll-mt-20 flex-col justify-between gap-5 py-10 lg:min-h-dvh lg:scroll-mt-0 lg:py-16"
+      className="flex scroll-mt-24 flex-col justify-between gap-5 py-16 lg:py-24"
     >
       <div className="space-y-5">
         <div

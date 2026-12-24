@@ -293,7 +293,7 @@ export default function AboutDetailPage({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('pengalaman')}
+            onClick={() => onNavigateSection('experience')}
             className="btn-crystal-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
           >
             <span>Lanjut ke Pengalaman</span>

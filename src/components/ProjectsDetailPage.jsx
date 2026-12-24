@@ -272,7 +272,7 @@ export default function ProjectsDetailPage({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('produk')}
+            onClick={() => onNavigateSection('product')}
             className="btn-crystal-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
           >
             <span>Lanjut ke Produk</span>

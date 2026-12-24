@@ -251,7 +251,7 @@ export default function ProductsDetailPage({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('kontak')}
+            onClick={() => onNavigateSection('contact')}
             className="btn-crystal-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
           >
             <span>Lanjut ke Kontak</span>

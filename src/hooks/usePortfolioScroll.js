@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function usePortfolioScroll(sections, isScrollLocked) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSection, setActiveSection] = useState(
-    sections[0]?.id || 'tentang'
+    sections[0]?.id || 'home'
   );
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -67,8 +67,8 @@ export function usePortfolioScroll(sections, isScrollLocked) {
       setShowBackToTop(window.scrollY > 380);
       if (isProgrammaticScrollRef.current) return;
 
-      const triggerY = window.innerHeight * 0.45;
-      let currentId = sections[0]?.id || 'tentang';
+      const triggerY = window.innerHeight * 0.42;
+      let currentId = sections[0]?.id || 'home';
 
       sections.forEach((sec) => {
         const el = document.getElementById(sec.id);
@@ -103,8 +103,7 @@ export function usePortfolioScroll(sections, isScrollLocked) {
         window.clearTimeout(scrollLockTimeoutRef.current);
       }
 
-      const isDesktop = window.innerWidth >= 1024;
-      const scrollOffset = isDesktop ? 0 : -68;
+      const scrollOffset = sectionId === 'home' ? 0 : -56;
 
       if (lenisRef.current) {
         lenisRef.current.scrollTo(targetEl, {
@@ -131,7 +130,7 @@ export function usePortfolioScroll(sections, isScrollLocked) {
   );
 
   const scrollToTop = useCallback(() => {
-    setActiveSection(sections[0]?.id || 'tentang');
+    setActiveSection(sections[0]?.id || 'home');
     if (lenisRef.current && !reducedMotion) {
       lenisRef.current.scrollTo(0, {
         duration: 1.2,

@@ -7,11 +7,13 @@ import ContactSection from './components/ContactSection';
 import ExperienceDetailPage from './components/ExperienceDetailPage';
 import ExperienceDrawer from './components/ExperienceDrawer';
 import ExperienceSection from './components/ExperienceSection';
+import Footer from './components/Footer';
 import HoloCausticBackground from './components/HoloCausticBackground';
+import HomeSection from './components/HomeSection';
+import Navbar from './components/Navbar';
 import ProductDrawer from './components/ProductDrawer';
 import ProductsDetailPage from './components/ProductsDetailPage';
 import ProductsSection from './components/ProductsSection';
-import ProfileSidebar from './components/ProfileSidebar';
 import ProjectDrawer from './components/ProjectDrawer';
 import ProjectsDetailPage from './components/ProjectsDetailPage';
 import ProjectsSection from './components/ProjectsSection';
@@ -32,45 +34,45 @@ import { usePortfolioScroll } from './hooks/usePortfolioScroll';
 // Opalescent & Smoked-Steel spectrum sampled directly from Holo Glass Caustic (Light & Dark)
 const SECTION_MOODS_BY_THEME = {
   light: {
-    tentang: {
+    home: {
       canvasBg: '#f2f4fe',
       accentHex: '#35558a',
     },
-    pengalaman: {
+    about: {
       canvasBg: '#eef4fb',
       accentHex: '#2c607a',
     },
-    proyek: {
+    project: {
       canvasBg: '#f0f1fd',
       accentHex: '#4a4d8f',
     },
-    produk: {
+    product: {
       canvasBg: '#f3effd',
       accentHex: '#624b8f',
     },
-    kontak: {
+    contact: {
       canvasBg: '#eff7f6',
       accentHex: '#24665b',
     },
   },
   dark: {
-    tentang: {
+    home: {
       canvasBg: '#0d1522',
       accentHex: '#a7c4e8',
     },
-    pengalaman: {
+    about: {
       canvasBg: '#0c1623',
       accentHex: '#93cde0',
     },
-    proyek: {
+    project: {
       canvasBg: '#101526',
       accentHex: '#b4baf5',
     },
-    produk: {
+    product: {
       canvasBg: '#131325',
       accentHex: '#cbb5f0',
     },
-    kontak: {
+    contact: {
       canvasBg: '#0c181d',
       accentHex: '#8fd4c4',
     },
@@ -567,24 +569,19 @@ export default function App() {
 
   const themeMoods =
     SECTION_MOODS_BY_THEME[theme] || SECTION_MOODS_BY_THEME.light;
-  const activeMood = themeMoods[activeSection] || themeMoods.tentang;
-  const activeIndex = Math.max(
-    0,
-    NAV_SECTIONS.findIndex((sec) => sec.id === activeSection)
-  );
-  const totalSectionsLabel = String(NAV_SECTIONS.length).padStart(2, '0');
+  const activeMood = themeMoods[activeSection] || themeMoods.home;
 
   return (
     <>
       <div
         data-active-section={activeSection}
         data-intro={reducedMotion ? 'done' : introPhase}
-        className="group/spotlight relative z-10 min-h-screen text-[var(--text-primary)] selection:bg-[var(--btn-primary-bg)] selection:text-[var(--btn-primary-text)]"
+        className="group/spotlight relative z-10 flex min-h-screen flex-col text-[var(--text-primary)] selection:bg-[var(--btn-primary-bg)] selection:text-[var(--btn-primary-text)]"
         style={{ backgroundColor: activeMood.canvasBg }}
       >
       <a
-        href="#tentang"
-        onClick={(e) => scrollToSection('tentang', e)}
+        href="#home"
+        onClick={(e) => scrollToSection('home', e)}
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[var(--btn-primary-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--btn-primary-text)]"
       >
         Lewati ke Konten Utama
@@ -599,149 +596,59 @@ export default function App() {
         onReady={handleBgReady}
       />
 
-      {/* Sticky Mobile Navigation Bar + Compact Odometer + Theme Toggle (< lg) */}
-      <div
-        data-testid="mobile-sticky-nav"
-        className="sticky top-0 z-30 border-b border-[var(--border-glass)] backdrop-blur-md lg:hidden"
-        style={{ backgroundColor: 'var(--bg-nav-sticky)' }}
-      >
-        <div className="mx-auto flex max-w-screen-xl items-center justify-between gap-2 px-4 py-2 sm:px-8 md:px-12">
-          <nav
-            aria-label="Navigasi Bagian Mobile"
-            className="flex items-center gap-1 overflow-x-auto"
-          >
-            {NAV_SECTIONS.map((sec) => {
-              const isActive = activeSection === sec.id;
-              return (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  onClick={(e) => scrollToSection(sec.id, e)}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-all duration-300 ${
-                    isActive
-                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {sec.label}
-                </a>
-              );
-            })}
-          </nav>
+      <Navbar
+        navSections={NAV_SECTIONS}
+        activeSection={activeSection}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onNavigate={scrollToSection}
+      />
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            <div
-              aria-hidden="true"
-              className="font-mono-code hidden items-center gap-0.5 text-[11px] font-semibold text-[var(--text-muted)] sm:flex"
-            >
-              <span className="inline-flex h-[1.25em] overflow-hidden text-[var(--text-primary)]">
-                <span
-                  data-testid="mobile-odometer-track"
-                  className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{
-                    transform: `translate3d(0, -${activeIndex * 1.25}em, 0)`,
-                  }}
-                >
-                  {NAV_SECTIONS.map((sec, idx) => (
-                    <span
-                      key={sec.id}
-                      className="h-[1.25em] shrink-0 leading-[1.25em]"
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                  ))}
-                </span>
-              </span>
-              <span>/{totalSectionsLabel}</span>
-            </div>
+      <main id="main-content" className="relative z-20 flex-1">
+        <HomeSection
+          theme={theme}
+          isMascotActive={!isAnyOverlayOpen}
+          reducedMotion={reducedMotion}
+        />
 
-            <button
-              type="button"
-              data-testid="theme-toggle-mobile"
-              onClick={toggleTheme}
-              aria-pressed={isDark}
-              aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              className="btn-crystal-glass inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {isDark ? (
-                  <>
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2" />
-                    <path d="M12 20v2" />
-                    <path d="m4.93 4.93 1.41 1.41" />
-                    <path d="m17.66 17.66 1.41 1.41" />
-                    <path d="M2 12h2" />
-                    <path d="M20 12h2" />
-                    <path d="m6.34 17.66-1.41 1.41" />
-                    <path d="m19.07 4.93-1.41 1.41" />
-                  </>
-                ) : (
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Scrollable Two-Column Shell where each right section aligns 1:1 with the left sidebar viewport */}
-      <div className="relative z-20 mx-auto max-w-screen-xl px-6 py-8 md:px-12 md:py-10 lg:px-16 lg:py-0">
-        <div className="lg:flex lg:justify-between lg:gap-12">
-          <ProfileSidebar
-            profile={CURATOR_PROFILE}
-            navSections={NAV_SECTIONS}
-            activeSection={activeSection}
-            activeMood={activeMood}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-            onNavigate={scrollToSection}
+        <div className="mx-auto max-w-5xl px-6 sm:px-10">
+          <AboutSection
+            skillCategories={SKILL_CATEGORIES}
+            onOpenDetail={() => openSectionDetail('about')}
           />
 
-          <main id="main-content" className="pt-8 lg:w-[58%] lg:pt-0">
-            <AboutSection
-              skillCategories={SKILL_CATEGORIES}
-              onOpenDetail={() => openSectionDetail('tentang')}
-            />
+          <ExperienceSection
+            experiences={EXPERIENCE_LIST}
+            onSelectExperience={handleOpenExperience}
+            onOpenDetail={() => openSectionDetail('experience')}
+          />
 
-            <ExperienceSection
-              experiences={EXPERIENCE_LIST}
-              onSelectExperience={handleOpenExperience}
-              onOpenDetail={() => openSectionDetail('pengalaman')}
-            />
+          <ProjectsSection
+            projects={EXHIBITS}
+            theme={theme}
+            onSelectProject={handleOpenProject}
+            onOpenDetail={() => openSectionDetail('project')}
+          />
 
-            <ProjectsSection
-              projects={EXHIBITS}
-              theme={theme}
-              onSelectProject={handleOpenProject}
-              onOpenDetail={() => openSectionDetail('proyek')}
-            />
+          <ProductsSection
+            products={BEHANCE_PRODUCTS}
+            storeLinks={PRODUCT_STORE_LINKS}
+            onSelectProduct={handleOpenProduct}
+            onOpenDetail={() => openSectionDetail('product')}
+          />
 
-            <ProductsSection
-              products={BEHANCE_PRODUCTS}
-              storeLinks={PRODUCT_STORE_LINKS}
-              onSelectProduct={handleOpenProduct}
-              onOpenDetail={() => openSectionDetail('produk')}
-            />
-
-            <ContactSection
-              email={CURATOR_PROFILE.email}
-              onOpenDetail={() => openSectionDetail('kontak')}
-            />
-          </main>
+          <ContactSection
+            email={CURATOR_PROFILE.email}
+            onOpenDetail={() => openSectionDetail('contact')}
+          />
         </div>
-      </div>
+      </main>
+
+      <Footer
+        profile={CURATOR_PROFILE}
+        navSections={NAV_SECTIONS}
+        onNavigate={scrollToSection}
+      />
 
       <button
         type="button"
@@ -769,7 +676,7 @@ export default function App() {
       </button>
 
       {/* Dedicated Full-Page "Selengkapnya" Views (Horizontal Slide Smooth Ease-In-Out) */}
-      {expandedSection === 'tentang' ? (
+      {expandedSection === 'about' ? (
         <AboutDetailPage
           profile={CURATOR_PROFILE}
           skillCategories={SKILL_CATEGORIES}
@@ -779,7 +686,7 @@ export default function App() {
         />
       ) : null}
 
-      {expandedSection === 'pengalaman' ? (
+      {expandedSection === 'experience' ? (
         <ExperienceDetailPage
           experiences={EXPERIENCE_LIST}
           theme={theme}
@@ -792,7 +699,7 @@ export default function App() {
         />
       ) : null}
 
-      {expandedSection === 'proyek' ? (
+      {expandedSection === 'project' ? (
         <ProjectsDetailPage
           projects={EXHIBITS}
           theme={theme}
@@ -805,7 +712,7 @@ export default function App() {
         />
       ) : null}
 
-      {expandedSection === 'produk' ? (
+      {expandedSection === 'product' ? (
         <ProductsDetailPage
           products={BEHANCE_PRODUCTS}
           categories={PRODUCT_CATEGORIES}
@@ -820,7 +727,7 @@ export default function App() {
         />
       ) : null}
 
-      {expandedSection === 'kontak' ? (
+      {expandedSection === 'contact' ? (
         <ContactDetailPage
           profile={CURATOR_PROFILE}
           storeLinks={PRODUCT_STORE_LINKS}

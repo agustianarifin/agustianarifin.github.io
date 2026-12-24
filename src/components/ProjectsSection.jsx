@@ -16,9 +16,9 @@ export default function ProjectsSection({
 
   return (
     <section
-      id="proyek"
+      id="project"
       aria-labelledby="heading-proyek"
-      className="flex scroll-mt-20 flex-col justify-between gap-5 py-10 lg:min-h-dvh lg:scroll-mt-0 lg:py-16"
+      className="flex scroll-mt-24 flex-col justify-between gap-5 py-16 lg:py-24"
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">

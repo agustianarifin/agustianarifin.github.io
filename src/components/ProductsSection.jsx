@@ -120,9 +120,9 @@ export default function ProductsSection({
 
   return (
     <section
-      id="produk"
+      id="product"
       aria-labelledby="heading-produk"
-      className="flex scroll-mt-20 flex-col justify-between gap-5 py-10 lg:min-h-dvh lg:scroll-mt-0 lg:py-16"
+      className="flex scroll-mt-24 flex-col justify-between gap-5 py-16 lg:py-24"
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

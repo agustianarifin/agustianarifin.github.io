@@ -13,9 +13,9 @@ export default function ExperienceSection({
 
   return (
     <section
-      id="pengalaman"
+      id="experience"
       aria-labelledby="heading-pengalaman"
-      className="flex scroll-mt-20 flex-col justify-between gap-5 py-10 lg:min-h-dvh lg:scroll-mt-0 lg:py-16"
+      className="flex scroll-mt-24 flex-col justify-between gap-5 py-14 lg:py-20"
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
