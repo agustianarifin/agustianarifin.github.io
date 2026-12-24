@@ -1,196 +1,152 @@
-import React, { useMemo } from 'react';
+import React from 'react';
+import { TechTag } from './TechIcon';
 
-export default function ProjectsSection({ projects, onSelectProject }) {
-  const featuredProjects = useMemo(
-    () => projects.filter((item) => item.featured),
-    [projects]
-  );
+const MAX_COMPACT_PROJECTS = 4;
+const MAX_TAGS = 3;
 
-  const otherNoteworthyProjects = useMemo(
-    () => projects.filter((item) => !item.featured),
-    [projects]
-  );
+export default function ProjectsSection({
+  projects,
+  theme = 'light',
+  onSelectProject,
+  onOpenDetail,
+}) {
+  const isDark = theme === 'dark';
+  const featuredGrid = projects.slice(0, MAX_COMPACT_PROJECTS);
+  const remainingCount = Math.max(0, projects.length - featuredGrid.length);
 
   return (
     <section
       id="proyek"
       aria-labelledby="heading-proyek"
-      className="scroll-mt-16 pb-16 md:pb-24"
+      className="flex scroll-mt-20 flex-col justify-between gap-5 py-10 lg:min-h-dvh lg:scroll-mt-0 lg:py-16"
     >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id="heading-proyek"
-          className="text-sm font-bold tracking-widest text-[var(--text-primary)] uppercase"
-        >
-          Proyek
-        </h2>
-        <span className="text-xs font-medium text-[var(--text-muted)]">
-          Klik kartu untuk detail kode
-        </span>
-      </div>
-
-      {projects.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-glass)] bg-white p-8 text-center">
-          <p className="text-sm font-semibold text-[var(--text-primary)]">
-            Belum ada proyek yang ditampilkan.
-          </p>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id="heading-proyek"
+            className="text-xs font-bold tracking-widest text-[var(--text-primary)] uppercase"
+          >
+            Proyek
+          </h2>
+          <span className="font-mono-code text-xs font-medium text-[var(--text-muted)]">
+            {featuredGrid.length} unggulan dari {projects.length} studi kasus
+          </span>
         </div>
-      ) : (
-        <>
-          {featuredProjects.length > 0 && (
-            <div className="group/list space-y-5">
-              {featuredProjects.map((project, index) => (
-                <article
-                  key={project.id}
-                  className="group relative grid items-start gap-4 rounded-2xl border border-[var(--border-glass)] bg-white p-5 shadow-2xs transition duration-200 sm:grid-cols-12 sm:gap-6 lg:hover:!opacity-100 lg:group-hover/list:opacity-55 hover:border-[var(--border-glass-strong)] hover:shadow-md"
-                >
-                  <div className="sm:col-span-5">
-                    <button
-                      type="button"
-                      onClick={() => onSelectProject(project)}
-                      aria-label={`Inspeksi proyek ${project.title}`}
-                      className="block w-full overflow-hidden rounded-xl border border-black/15 bg-[#0d0d11] text-left"
-                    >
+
+        {/* 2x2 Featured Production Case Study Grid filling the full viewport frame cleanly */}
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {featuredGrid.map((project) => {
+            const visibleTechs = project.techStack.slice(0, MAX_TAGS);
+            const extraTechs = project.techStack.length - visibleTechs.length;
+
+            return (
+              <article
+                key={project.id}
+                className="crystal-card group flex flex-col justify-between rounded-2xl p-3.5 transition duration-200"
+              >
+                <div>
+                  <button
+                    type="button"
+                    onClick={(e) => onSelectProject(project, e)}
+                    aria-label={`Buka studi kasus ${project.title}`}
+                    className="relative block aspect-[16/7.8] w-full overflow-hidden rounded-xl border border-[var(--border-glass)] bg-[var(--bg-stage)] text-left"
+                  >
+                    {project.stageImage ? (
+                      <img
+                        src={project.stageImage}
+                        alt=""
+                        aria-hidden="true"
+                        width="960"
+                        height="540"
+                        loading="lazy"
+                        className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+                          isDark ? 'opacity-28' : 'opacity-82'
+                        }`}
+                      />
+                    ) : null}
+                    <div className="relative z-10 flex h-full w-full items-center justify-center p-2.5">
                       <img
                         src={project.image}
                         alt={project.imageAlt}
                         width="800"
                         height="520"
-                        fetchPriority={index === 0 ? 'high' : undefined}
-                        loading={index === 0 ? undefined : 'lazy'}
-                        className="h-36 w-full object-cover transition duration-300 group-hover:scale-[1.02] sm:h-32"
+                        loading="lazy"
+                        className="max-h-full w-auto max-w-[92%] rounded-lg border border-white/25 bg-[#0d0d11] object-contain shadow-lg transition-transform duration-500 group-hover:scale-[1.03]"
                       />
-                    </button>
-                    <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
-                      <span>{project.category}</span>
-                      <span>{project.year}</span>
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="sm:col-span-7">
-                    <div>
-                      <h3 className="text-base font-bold leading-snug text-[var(--text-primary)]">
-                        {project.title}
-                      </h3>
-                      <p className="mt-0.5 text-xs font-medium text-[#1d4ed8]">
-                        {project.editorialTag}
-                      </p>
+                  <div className="mt-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-code text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                        {project.category} · {project.year}
+                      </span>
                     </div>
-
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-                      {project.summary}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {project.techStack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-full border border-[var(--border-glass)] bg-[var(--bg-obsidian)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-4">
+                    <h3 className="mt-0.5 line-clamp-1 text-sm font-bold text-[var(--text-primary)]">
                       <button
                         type="button"
-                        onClick={() => onSelectProject(project)}
-                        className="v4-offset-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-1.5 text-xs font-semibold text-white"
+                        onClick={(e) => onSelectProject(project, e)}
+                        className="text-left transition-colors hover:text-[var(--accent-proj)]"
                       >
-                        <span>Inspeksi Arsitektur &amp; Kode</span>
-                        <span aria-hidden="true">›</span>
+                        {project.title}
                       </button>
-                    </div>
+                    </h3>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                      {project.editorialTag}
+                    </p>
                   </div>
-                </article>
-              ))}
-            </div>
-          )}
+                </div>
 
-          {otherNoteworthyProjects.length > 0 && (
-            <div className="mt-10">
-              <h3 className="mb-4 text-xs font-bold tracking-widest text-[var(--text-muted)] uppercase">
-                Proyek Eksperimen &amp; Sistem Lainnya
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {otherNoteworthyProjects.map((project) => (
-                  <article
-                    key={project.id}
-                    className="group flex flex-col justify-between rounded-2xl border border-[var(--border-glass)] bg-white p-5 shadow-2xs transition duration-250 hover:-translate-y-1.5 hover:border-[var(--border-glass-strong)] hover:shadow-md"
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--border-glass)] pt-2.5">
+                  <ul
+                    className="flex flex-wrap items-center gap-1"
+                    aria-label="Teknologi proyek"
                   >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <svg
-                          width="34"
-                          height="34"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#1d4ed8"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                        </svg>
+                    {visibleTechs.map((tech) => (
+                      <TechTag
+                        key={tech}
+                        as="li"
+                        label={tech}
+                        variant="compact"
+                      />
+                    ))}
+                    {extraTechs > 0 ? (
+                      <li className="font-mono-code rounded-md border border-[var(--border-glass)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                        +{extraTechs}
+                      </li>
+                    ) : null}
+                  </ul>
 
-                        <button
-                          type="button"
-                          onClick={() => onSelectProject(project)}
-                          aria-label={`Buka detail kode ${project.title}`}
-                          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
-                        >
-                          <svg
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </button>
-                      </div>
+                  <button
+                    type="button"
+                    onClick={(e) => onSelectProject(project, e)}
+                    className="btn-crystal-glass inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 text-xs font-semibold"
+                  >
+                    <span>Detail</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
 
-                      <h4 className="mt-4 text-base font-bold text-[var(--text-primary)] transition group-hover:text-[#1d4ed8]">
-                        <button
-                          type="button"
-                          onClick={() => onSelectProject(project)}
-                          className="text-left"
-                        >
-                          {project.title}
-                        </button>
-                      </h4>
-                      <p className="mt-0.5 text-xs font-medium text-[var(--text-muted)]">
-                        {project.editorialTag} • {project.year}
-                      </p>
-                      <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    <ul
-                      className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-glass)] pt-3 text-[11px] font-medium text-[var(--text-muted)]"
-                      aria-label="Teknologi proyek"
-                    >
-                      {project.techStack.map((tech) => (
-                        <li key={tech}>{tech}</li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-        </>
-      )}
+      {/* Bottom Selengkapnya Trigger aligned with Left Sidebar bottom row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-4">
+        <span className="font-mono-code text-xs text-[var(--text-muted)]">
+          +{remainingCount} studi kasus lainnya (SignSmart GRK &amp; Akuntansi Bank Difabel)
+        </span>
+        <button
+          type="button"
+          data-testid="more-proyek-btn"
+          onClick={onOpenDetail}
+          className="btn-crystal-primary inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-5 text-xs font-semibold"
+        >
+          <span>Selengkapnya ({projects.length})</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </section>
   );
 }

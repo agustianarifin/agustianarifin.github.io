@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function usePortfolioScroll(sections, isScrollLocked) {
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [activeSection, setActiveSection] = useState(sections[0]?.id || 'tentang');
+  const [activeSection, setActiveSection] = useState(
+    sections[0]?.id || 'tentang'
+  );
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const lenisRef = useRef(null);
-  // Suppress scroll-spy updates while a programmatic scroll animation is in flight.
   const isProgrammaticScrollRef = useRef(false);
   const scrollLockTimeoutRef = useRef(null);
 
@@ -23,41 +28,37 @@ export function usePortfolioScroll(sections, isScrollLocked) {
     if (reducedMotion) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
     lenisRef.current = lenis;
 
-    let rafId;
-    const raf = (time) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time) => {
+      lenis.raf(time * 1000);
     };
-    rafId = window.requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, [reducedMotion]);
 
+  // Pause Lenis without mutating html/body overflow (prevents Windows scrollbar jump & flicker!)
   useEffect(() => {
     if (isScrollLocked) {
       lenisRef.current?.stop();
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
     } else {
       lenisRef.current?.start();
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
     }
 
     return () => {
       lenisRef.current?.start();
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
     };
   }, [isScrollLocked]);
 
@@ -66,7 +67,7 @@ export function usePortfolioScroll(sections, isScrollLocked) {
       setShowBackToTop(window.scrollY > 380);
       if (isProgrammaticScrollRef.current) return;
 
-      const triggerY = window.innerHeight * 0.35;
+      const triggerY = window.innerHeight * 0.45;
       let currentId = sections[0]?.id || 'tentang';
 
       sections.forEach((sec) => {
@@ -102,10 +103,13 @@ export function usePortfolioScroll(sections, isScrollLocked) {
         window.clearTimeout(scrollLockTimeoutRef.current);
       }
 
+      const isDesktop = window.innerWidth >= 1024;
+      const scrollOffset = isDesktop ? 0 : -68;
+
       if (lenisRef.current) {
         lenisRef.current.scrollTo(targetEl, {
-          offset: -48,
-          duration: 1.25,
+          offset: scrollOffset,
+          duration: 1.1,
           easing: (t) => 1 - Math.pow(1 - t, 4),
           onComplete: () => {
             isProgrammaticScrollRef.current = false;
@@ -113,10 +117,10 @@ export function usePortfolioScroll(sections, isScrollLocked) {
         });
         scrollLockTimeoutRef.current = window.setTimeout(() => {
           isProgrammaticScrollRef.current = false;
-        }, 1350);
+        }, 1200);
       } else {
         const targetTop =
-          targetEl.getBoundingClientRect().top + window.scrollY - 48;
+          targetEl.getBoundingClientRect().top + window.scrollY + scrollOffset;
         window.scrollTo({ top: targetTop, behavior: 'smooth' });
         scrollLockTimeoutRef.current = window.setTimeout(() => {
           isProgrammaticScrollRef.current = false;

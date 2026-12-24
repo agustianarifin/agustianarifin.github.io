@@ -5,9 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Portofolio Agustian Arifin, Full-Stack Web Developer berbasis di Yogyakarta. Pengembangan aplikasi web skala produksi dengan Laravel, React, TypeScript, dan Inertia.js."
+      content="Portofolio Agustian Arifin, Full-Stack Web Developer berbasis di Yogyakarta. Pengembangan aplikasi web skala produksi dengan Laravel, React, TypeScript, Inertia.js, sistem GIS, dan produk aset digital Nifirart."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Agustian Arifin | Full-Stack Web Developer" />
+    <meta
+      property="og:description"
+      content="Full-Stack Web Developer berbasis di Yogyakarta. Sistem produksi Laravel, React, TypeScript, Inertia.js, Leaflet GIS, CBT modular, dan katalog aset digital."
+    />
+    <meta name="theme-color" content="#f2f4fe" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/assets/holo-caustic-light.webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/assets/holo-caustic-dark.webp"
     />
     <title>Agustian Arifin | Full-Stack Web Developer</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.backgroundColor = '#ffffff';
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -1,27 +1,23 @@
-# DESIGN.md: Clean Portfolio Agustian Arifin (Light Theme, Crisp Neo-Grotesque Typography)
+# DESIGN.md: Portfolio Agustian Arifin (Holo Glass Caustic Crystal System)
 
 ## Identity & Aesthetic Direction
 
-- **Owner**: Agustian Arifin (Fullstack Web Developer)
-- **Visual Language**: Clean light editorial theme (`#f6f4ef` warm stone surface, `#ffffff` crisp cards, `#111111` deep ink) paired with `brittanychiang.com`'s two-column sticky split layout and firm, structured neo-grotesque typography (`Geist`, `Inter`, `Plus Jakarta Sans`, `Geist Mono`).
+- **Owner**: Agustian Arifin (Full-Stack Web Developer & Digital Asset Creator, Yogyakarta)
+- **Visual Language**: Two-column sticky editorial layout harmonized with a live Three.js WebGL **Holo Glass Caustic** background (adapted from `07_holo_glass_caustic_field.jpg` for Light and Dark modes). Frosted crystalline `.crystal-card` surfaces (`backdrop-filter: blur(12px)`, top specular rim, translucent ice/obsidian fills) unify all UI sections with the background.
+- **Sections**: 5 sections synced to the Odometer Counter (`01 / 05` to `05 / 05`): `Tentang`, `Pengalaman`, `Proyek`, `Produk` (24 Nifirart digital asset packs from Behance with custom display slots), and `Kontak`.
+- **Transitions**: Native GPU `document.startViewTransition()` for atomic Light <-> Dark theme crossfades (paired with synchronous WebGL texture snap) and circular expanding/shrinking full-screen detail page transitions (`100vw x 100dvh`) with zero scrollbar jumps.
 - **Dial**: ENERGY 2 / RHYTHM 2 / MOTION 2
 
 ## Design Read
 
-Reading this as: Focused developer portfolio for technical recruiters and engineering teams, using a firm neo-grotesque typography system (`Geist` + `Inter` + `Geist Mono`) in a warm light split-column layout, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+Reading this as: Focused professional Full-Stack Developer and Digital Asset Creator portfolio with a sticky sidebar, live Three.js Holo Glass Caustic Light/Dark canvas, frosted crystalline surfaces, 100% Inter typography, full-screen GPU View Transitions for experience/project/product details, and a filterable 24-pack Behance product showcase, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
 
-## Typography System (Written Purpose — Owner Direction)
+## Typography System (Unified Single-Family)
 
-1. **Headings & Display (`Geist` & `Plus Jakarta Sans`)**:
-   - _Purpose_: Explicitly selected by the owner to give headings, roles, and project titles a firm, decisive, and structured technical presence (`font-weight: 600–700`, `letter-spacing: -0.03em`) without decorative serif italics.
-2. **Primary Body & UI (`Inter`)**:
-   - _Purpose_: Chosen for clean, high-legibility body prose and experience descriptions across desktop and mobile viewports.
-3. **Technical Tags, Numerals & Code (`Geist Mono`)**:
-   - _Purpose_: Used for tabular section numbers (`01` to `04`), timeline periods, technology stack pills, copyable email address, and code inspection blocks.
+- **Entire Application (`Inter`, weights 300-800)**:
+  - _Purpose_: Unified neo-grotesque clarity across display headings (`tracking-[-0.035em]`), body prose, section labels, tabular numerals (`font-variant-numeric: tabular-nums` for Odometer `01 / 05`, timelines, DOI links), and code inspection blocks.
 
 ## Color System & Contrast Verification (WCAG AA+)
 
-- **Light Editorial Palette (`#f6f4ef` / `#ffffff`)**:
-  - Primary Ink: `#111111` (Contrast `17.4:1` on `#f6f4ef`)
-  - Secondary Ink: `#3f3f46` (Contrast `10.1:1` on `#f6f4ef`)
-  - Muted Ink: `#525252` (Contrast `7.05:1` on `#f6f4ef`)
+- **Light Crystalline**: Canvas `#f5f8ff`, Primary Ink `#0f172a`, Secondary `#334155`, Muted `#4b5870`, Accents `#2563eb` (Tentang), `#0369a1` (Pengalaman), `#4f46e5` (Proyek), `#7c3aed` (Produk), `#047857` (Kontak).
+- **Dark Smoked Obsidian Crystal**: Canvas `#080c16`, Primary Ink `#f1f5f9`, Secondary `#cbd5e1`, Muted `#94a3b8`, Accents `#60a5fa` (Tentang), `#38bdf8` (Pengalaman), `#818cf8` (Proyek), `#c084fc` (Produk), `#34d399` (Kontak).
