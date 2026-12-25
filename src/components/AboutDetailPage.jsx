@@ -94,12 +94,44 @@ export default function AboutDetailPage({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
       if (event.key === 'Escape') {
         if (selectedSkill) {
           setSelectedSkill(null);
         } else {
           onClose();
         }
+        return;
+      }
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName))
+      ) {
+        return;
+      }
+      const scroller = scrollRef.current;
+      if (!scroller) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        scroller.scrollBy({ top: 185, behavior: 'smooth' });
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        scroller.scrollBy({ top: -185, behavior: 'smooth' });
+      } else if (event.key === 'PageDown') {
+        event.preventDefault();
+        scroller.scrollBy({
+          top: Math.round(window.innerHeight * 0.78),
+          behavior: 'smooth',
+        });
+      } else if (event.key === 'PageUp') {
+        event.preventDefault();
+        scroller.scrollBy({
+          top: -Math.round(window.innerHeight * 0.78),
+          behavior: 'smooth',
+        });
       }
     };
     window.addEventListener('keydown', handleKeyDown);

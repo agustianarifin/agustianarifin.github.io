@@ -15,6 +15,8 @@ export function usePortfolioScroll(sections, isScrollLocked) {
   const lenisRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const scrollLockTimeoutRef = useRef(null);
+  const keyScrollTargetRef = useRef(null);
+  const keyScrollResetTimerRef = useRef(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -158,6 +160,145 @@ export function usePortfolioScroll(sections, isScrollLocked) {
     },
     [reducedMotion]
   );
+
+  // Global smooth keyboard arrow navigation (ArrowUp/Down, PageUp/Down, Home/End, plus ArrowLeft/Right on #product pinboard)
+  useEffect(() => {
+    if (isScrollLocked) return undefined;
+
+    const isEditableTarget = (target) => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable) return true;
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const smoothStepTo = (deltaY, duration = 0.42) => {
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const base =
+        keyScrollTargetRef.current !== null
+          ? keyScrollTargetRef.current
+          : lenisRef.current?.targetScroll ?? window.scrollY;
+      const nextY = Math.max(0, Math.min(maxScroll, base + deltaY));
+      keyScrollTargetRef.current = nextY;
+
+      if (keyScrollResetTimerRef.current) {
+        window.clearTimeout(keyScrollResetTimerRef.current);
+      }
+      keyScrollResetTimerRef.current = window.setTimeout(() => {
+        keyScrollTargetRef.current = null;
+      }, 280);
+
+      if (lenisRef.current && !reducedMotion) {
+        lenisRef.current.scrollTo(nextY, {
+          duration,
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+        });
+      } else {
+        window.scrollTo({
+          top: nextY,
+          behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        isEditableTarget(event.target)
+      ) {
+        return;
+      }
+
+      const key = event.key;
+      if (key === 'ArrowDown') {
+        event.preventDefault();
+        smoothStepTo(185, 0.38);
+      } else if (key === 'ArrowUp') {
+        event.preventDefault();
+        smoothStepTo(-185, 0.38);
+      } else if (key === 'PageDown') {
+        event.preventDefault();
+        smoothStepTo(Math.round(window.innerHeight * 0.82), 0.65);
+      } else if (key === 'PageUp') {
+        event.preventDefault();
+        smoothStepTo(-Math.round(window.innerHeight * 0.82), 0.65);
+      } else if (key === 'Home') {
+        event.preventDefault();
+        keyScrollTargetRef.current = 0;
+        if (lenisRef.current && !reducedMotion) {
+          lenisRef.current.scrollTo(0, { duration: 0.9 });
+        } else {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
+      } else if (key === 'End') {
+        event.preventDefault();
+        const bottom = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        keyScrollTargetRef.current = bottom;
+        if (lenisRef.current && !reducedMotion) {
+          lenisRef.current.scrollTo(bottom, { duration: 0.9 });
+        } else {
+          window.scrollTo({
+            top: bottom,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+        }
+      } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
+        // When #product resting pinboard is active in view, Left/Right arrows scrub its horizontal wall smoothly
+        const productTrack = document.querySelector(
+          '[data-testid="product-showcase-track"]'
+        );
+        if (!productTrack) return;
+        const tr = productTrack.getBoundingClientRect();
+        const vh = window.innerHeight;
+        if (tr.top <= vh * 0.35 && tr.bottom >= vh * 0.65) {
+          event.preventDefault();
+          const dir = key === 'ArrowRight' ? 1 : -1;
+          const minY = Math.max(0, window.scrollY + tr.top);
+          const maxY = Math.max(minY, window.scrollY + tr.bottom - vh);
+          const base =
+            keyScrollTargetRef.current !== null
+              ? keyScrollTargetRef.current
+              : lenisRef.current?.targetScroll ?? window.scrollY;
+          const clampedNext = Math.max(minY, Math.min(maxY, base + dir * 240));
+          keyScrollTargetRef.current = clampedNext;
+          if (keyScrollResetTimerRef.current) {
+            window.clearTimeout(keyScrollResetTimerRef.current);
+          }
+          keyScrollResetTimerRef.current = window.setTimeout(() => {
+            keyScrollTargetRef.current = null;
+          }, 280);
+          if (lenisRef.current && !reducedMotion) {
+            lenisRef.current.scrollTo(clampedNext, {
+              duration: 0.45,
+              easing: (t) => 1 - Math.pow(1 - t, 3),
+            });
+          } else {
+            window.scrollTo({
+              top: clampedNext,
+              behavior: reducedMotion ? 'auto' : 'smooth',
+            });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (keyScrollResetTimerRef.current) {
+        window.clearTimeout(keyScrollResetTimerRef.current);
+      }
+    };
+  }, [isScrollLocked, reducedMotion]);
 
   return {
     reducedMotion,

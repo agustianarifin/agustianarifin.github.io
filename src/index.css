@@ -10,6 +10,7 @@ html[data-theme="light"] {
      - Inter: UI chrome, navigation, buttons, labels, tabular numerals
      - Mulish: Warm humanist reading copy, narratives, inputs, captions */
   --font-hero: "Oswald", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-card-title: "Archivo Narrow", "Oswald", "Inter", sans-serif;
   --font-display: "Helvetica Neue", Helvetica, Arial, "Inter", sans-serif;
   --font-ui:
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -181,6 +182,12 @@ h4,
   font-family: var(--font-hero);
 }
 
+/* Condensed Playful Card Title -> Archivo Narrow (#product Pillowfort-style cards) */
+h3.product-wall-title,
+.font-card-title {
+  font-family: var(--font-card-title);
+}
+
 /* Monumental Oswald section wordmark gradient synced across #about and #project (WCAG AA+ verified) */
 .about-me-gradient {
   display: inline-block;
@@ -265,6 +272,74 @@ label,
     transition:
       transform 0.26s cubic-bezier(0.4, 0, 0.2, 1),
       opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Pure GPU container-query track for smooth center <-> top-left navbar morph */
+  .nav-motion-track {
+    container-type: inline-size;
+  }
+
+  .nav-desktop-morph {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    opacity: 1;
+    transform-origin: center center;
+    transform: translate3d(calc(50cqw - 50%), -50%, 0) scale(1);
+    transition:
+      transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease;
+    will-change: transform, opacity;
+  }
+
+  .nav-desktop-morph.is-morphed-out {
+    opacity: 0;
+    transform: translate3d(0, -50%, 0) scale(0.74, 0.92);
+    transition:
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+
+  .nav-compact-morph {
+    position: absolute;
+    top: 1px;
+    left: 0;
+    opacity: 1;
+    transform-origin: left center;
+    transform: translate3d(calc(50cqw - 50%), 0, 0) scale(1);
+    transition:
+      transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+    will-change: transform, opacity;
+  }
+
+  .nav-compact-morph.is-compact-left {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  @media (min-width: 768px) {
+    .nav-compact-morph {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(calc(50cqw - 50%), 0, 0) scale(0.9);
+      transition:
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        visibility 0s linear 0.24s;
+    }
+
+    .nav-compact-morph.is-compact-left {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease 0.08s,
+        visibility 0s linear 0s;
+    }
   }
 
   /* Invisible 44px touch target expander on compact mobile pill controls (R-03) */
@@ -1922,53 +1997,515 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     position: sticky;
     top: 0;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     min-height: var(--product-stage-h);
     overflow-x: clip;
     overflow-y: visible;
-    padding-block: 4.25rem 1.75rem;
+    padding-block: 0;
   }
 
   .product-showcase-inner {
     position: relative;
     z-index: 2;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
     width: 100%;
+    min-height: 0;
   }
 
-  /* Subtle architectural blueprint grid panning in sync with scroll */
+  /* Full-section recessed theme-tinted Product Showcase Band framed with crisp top & bottom divider lines */
+  .product-wall-window {
+    --product-band-bg: #e5eaf9;
+    --product-band-border: rgba(53, 85, 138, 0.24);
+    --product-grid-line: rgba(34, 58, 102, 0.13);
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    background-color: var(--product-band-bg);
+    border-top: 1px solid var(--product-band-border);
+    border-bottom: 1px solid var(--product-band-border);
+    padding-block: 4.75rem 1.75rem;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .product-wall-window.is-catalog-open {
+    height: var(--product-stage-h);
+    max-height: var(--product-stage-h);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .product-wall-window.is-catalog-open.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  html[data-theme="dark"] .product-wall-window {
+    --product-band-bg: #070d17;
+    --product-band-border: rgba(167, 196, 232, 0.22);
+    --product-grid-line: rgba(167, 196, 232, 0.125);
+  }
+
+  /* Higher-contrast architectural blueprint grid scoped inside the framed product band */
   .product-wall-grid {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     background-image:
-      linear-gradient(to right, rgba(20, 29, 46, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(20, 29, 46, 0.055) 1px, transparent 1px);
+      linear-gradient(to right, var(--product-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--product-grid-line) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 12%,
-      #000 88%,
-      transparent 100%
-    );
+    transition: opacity 0.45s ease;
+  }
+
+  /* Soft top fade on grid lines when expanded catalog pins header to top bar */
+  .product-wall-grid.is-catalog-open {
     -webkit-mask-image: linear-gradient(
       to bottom,
-      transparent 0%,
-      #000 12%,
-      #000 88%,
-      transparent 100%
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(0, 0, 0, 0.48) 54px,
+      rgba(0, 0, 0, 1) 136px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(0, 0, 0, 0.48) 54px,
+      rgba(0, 0, 0, 1) 136px
     );
   }
 
-  html[data-theme="dark"] .product-wall-grid {
-    background-image:
-      linear-gradient(to right, rgba(167, 196, 232, 0.065) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(167, 196, 232, 0.065) 1px, transparent 1px);
+  /* Soft feathered top blur & fade veil behind docked Navbar pill, scaled title & X button */
+  .product-catalog-top-veil {
+    opacity: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--product-band-bg) 88%, transparent) 0%,
+      color-mix(in srgb, var(--product-band-bg) 62%, transparent) 54%,
+      transparent 100%
+    );
+    backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      transparent 100%
+    );
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+  }
+
+  .product-catalog-top-veil.is-visible {
+    opacity: 1;
+  }
+
+  /* Choreographed "DIGITAL PRODUCTS" heading gliding from band top into Navbar's exact center line (36px desktop) */
+  .product-heading-morph {
+    position: relative;
+    opacity: 1;
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease;
+    will-change: transform, opacity;
+  }
+
+  .product-heading-morph.is-docked-top {
+    transform: translate3d(
+        0,
+        calc(36px - 4.75rem - 0.47 * clamp(2.4rem, 5.4vw, 4.5rem)),
+        0
+      )
+      scale(0.36);
+  }
+
+  .product-heading-morph.is-swapped-out {
+    opacity: 0;
+  }
+
+  .product-detail-title-dock {
+    animation: product-heading-reveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Choreographed top-right X button sliding & rotating cleanly in */
+  .product-catalog-close {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(18px, -8px, 0) scale(0.74) rotate(-55deg);
+    transition:
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+    will-change: transform, opacity;
+  }
+
+  .product-catalog-close.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    transition:
+      transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+      opacity 0.3s ease 0.08s;
+  }
+
+  /* Smooth swap between resting "More" button and subtle infinite-loop hint */
+  .product-more-morph {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+    will-change: transform, opacity;
+  }
+
+  .product-more-morph.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+  }
+
+  .product-loop-hint {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease;
+    will-change: transform, opacity;
+  }
+
+  .product-loop-hint.is-visible {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
+      opacity 0.34s ease 0.14s;
+  }
+
+  /* Smooth Parallax Layer of Random Transparent 3D Elements Floating Behind Product Cards */
+  .product-parallax-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: visible;
+    opacity: 1;
+    transition:
+      opacity 0.42s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .product-parallax-stage.is-dimmed {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  .product-parallax-track {
+    display: flex;
+    flex-direction: row;
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .product-parallax-cycle {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .product-parallax-prop {
+    position: absolute;
+    left: var(--prop-left, 0%);
+    top: var(--prop-top, 50%);
+    width: var(--prop-size, 84px);
+    height: var(--prop-size, 84px);
+    transform: translate3d(-50%, -50%, 0) rotate(var(--prop-rot, 0deg));
+    opacity: 0.94;
+    filter: drop-shadow(0 16px 24px rgba(20, 33, 61, 0.16));
+    user-select: none;
+  }
+
+  html[data-theme="dark"] .product-parallax-prop {
+    opacity: 0.9;
+    filter: drop-shadow(0 18px 28px rgba(2, 6, 14, 0.64));
+  }
+
+  /* Pinboard wrapper gently recedes when a product card flies to the left detail spotlight */
+  .product-pinboard-wrap {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.36s ease,
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .product-pinboard-wrap.is-detail-open {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+
+  /* Zero-Vertical-Scroll In-Place Product Detail Stage over the exact same recessed blueprint grid */
+  .product-detail-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 24;
+    overflow: hidden;
+  }
+
+  .product-heading-swap {
+    animation: product-heading-reveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes product-heading-reveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Directional horizontal cross-glide choreography for flanking Prev (<) & Next (>) product arrows */
+  .product-detail-nav-arrow svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .product-detail-nav-prev:hover svg {
+    transform: translate3d(-2px, 0, 0);
+  }
+
+  .product-detail-nav-next:hover svg {
+    transform: translate3d(2px, 0, 0);
+  }
+
+  .product-dir-enter-next {
+    animation: product-dir-in-next 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-dir-leave-next {
+    animation: product-dir-out-next 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-dir-enter-prev {
+    animation: product-dir-in-prev 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-dir-leave-prev {
+    animation: product-dir-out-prev 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-copy-enter-next {
+    animation: product-copy-in-next 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.03s both;
+    will-change: transform, opacity;
+  }
+
+  .product-copy-leave-next {
+    animation: product-copy-out-next 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-copy-enter-prev {
+    animation: product-copy-in-prev 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.03s both;
+    will-change: transform, opacity;
+  }
+
+  .product-copy-leave-prev {
+    animation: product-copy-out-prev 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-stage-leave-next {
+    animation: product-stage-out-next 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .product-stage-leave-prev {
+    animation: product-stage-out-prev 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+
+  @keyframes product-stage-out-next {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(-86px, 0, 0) scale(0.975);
+    }
+  }
+
+  @keyframes product-stage-out-prev {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(86px, 0, 0) scale(0.975);
+    }
+  }
+
+  @keyframes product-dir-in-next {
+    from {
+      opacity: 0;
+      transform: translate3d(34px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes product-dir-out-next {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(-34px, 0, 0);
+    }
+  }
+
+  @keyframes product-dir-in-prev {
+    from {
+      opacity: 0;
+      transform: translate3d(-34px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes product-dir-out-prev {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(34px, 0, 0);
+    }
+  }
+
+  @keyframes product-copy-in-next {
+    from {
+      opacity: 0;
+      transform: translate3d(46px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes product-copy-out-next {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(-46px, 0, 0);
+    }
+  }
+
+  @keyframes product-copy-in-prev {
+    from {
+      opacity: 0;
+      transform: translate3d(-46px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes product-copy-out-prev {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(46px, 0, 0);
+    }
+  }
+
+  .product-detail-flow {
+    animation: product-detail-slide-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  @keyframes product-detail-slide-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Infinite Horizontal Showcase Carousel inside Product Detail */
+  .detail-carousel-viewport {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .detail-carousel-viewport.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .detail-carousel-track {
+    gap: clamp(1.25rem, 2.8vw, 2.75rem);
+    will-change: transform;
+  }
+
+  /* Full-size responsive 16:9 slide width capped cleanly by viewport height so ZERO vertical scroll occurs */
+  .detail-carousel-item {
+    width: min(86vw, 1180px, calc((100dvh - 260px) * 1.7778));
+    min-width: 260px;
+    will-change: transform, opacity;
+  }
+
+  .detail-carousel-frame {
+    border: 1px solid var(--product-band-border);
+    background-color: #0d1320;
+    box-shadow: 0 24px 48px -20px rgba(20, 29, 46, 0.26);
+    cursor: pointer;
+    transition: border-color 0.22s ease;
+  }
+
+  html[data-theme="dark"] .detail-carousel-frame {
+    border-color: rgba(167, 196, 232, 0.24);
+    box-shadow: 0 28px 54px -18px rgba(2, 6, 14, 0.74);
   }
 
   .product-wall-fade-left,
@@ -1976,63 +2513,80 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     position: absolute;
     top: 0;
     bottom: 0;
-    z-index: 5;
+    z-index: 15;
     width: clamp(1.25rem, 3.5vw, 3.5rem);
     pointer-events: none;
   }
 
   .product-wall-fade-left {
     left: 0;
-    background: linear-gradient(to right, var(--bg-obsidian) 0%, transparent 100%);
+    background: linear-gradient(to right, var(--product-band-bg) 0%, transparent 100%);
   }
 
   .product-wall-fade-right {
     right: 0;
-    background: linear-gradient(to left, var(--bg-obsidian) 0%, transparent 100%);
-  }
-
-  .product-wall-window {
-    position: relative;
-    width: 100%;
-    padding-block: 0.9rem 2.5rem;
+    background: linear-gradient(to left, var(--product-band-bg) 0%, transparent 100%);
   }
 
   .product-wall-canvas {
+    --wall-row-gap: clamp(8.5rem, 15.5vw, 18.5rem);
+    --wall-lower-shift: clamp(9.5rem, 14.5vw, 17.5rem);
     display: flex;
-    flex-direction: column;
-    gap: 1.65rem;
+    flex-direction: row;
+    align-items: flex-start;
     width: max-content;
-    padding-inline: clamp(2rem, 6vw, 5.5rem);
+    padding-inline: clamp(3.5rem, 8.5vw, 8rem);
     will-change: transform;
+  }
+
+  .product-wall-canvas.is-infinite-loop {
+    padding-inline: 0;
   }
 
   .product-wall-canvas.is-centered {
     margin-inline: auto;
   }
 
+  .product-wall-cycle {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: clamp(3.25rem, 5.8vh, 4.75rem);
+    overflow: visible;
+  }
+
+  .product-wall-canvas.is-infinite-loop .product-wall-cycle {
+    padding-right: var(--wall-row-gap);
+  }
+
   .product-wall-row {
     display: flex;
     align-items: flex-start;
-    gap: clamp(2.25rem, 4.4vw, 4.75rem);
+    gap: var(--wall-row-gap);
   }
 
+  /* Pure transform stagger guarantees BOTH upper & lower rows have identical periodic cycle stride */
   .product-wall-row-lower {
-    padding-left: clamp(5.5rem, 11vw, 11.5rem);
+    transform: translate3d(var(--wall-lower-shift), 0, 0);
   }
 
-  /* Fixed outer layout slot ensures hover scale + action reveal NEVER shifts neighboring cards */
+  /* Fixed outer layout slot ensures hover expansion NEVER shifts neighboring cards;
+     explicit data-card-state keeps leaving cards elevated above neighbors during smooth shrink */
   .product-wall-card {
     position: relative;
     flex: 0 0 auto;
-    width: clamp(256px, 19.5vw, 304px);
-    height: clamp(244px, 18.6vw, 282px);
+    width: clamp(232px, 14.2vw, 256px);
+    height: clamp(216px, 13.4vw, 236px);
     z-index: 1;
-    transform: translate3d(0, var(--wall-y, 0px), 0);
+    transform: translate3d(var(--wall-x, 0px), var(--wall-y, 0px), 0);
   }
 
-  .product-wall-card:hover,
-  .product-wall-card:focus-within {
+  .product-wall-card[data-card-state="leaving"] {
     z-index: 30;
+  }
+
+  .product-wall-card[data-card-state="active"] {
+    z-index: 45;
   }
 
   /* 5 Harmonized Holo Glass Caustic Card Shells (WCAG AAA ink & button contrast verified) */
@@ -2136,71 +2690,80 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     --wall-pri-ink: #ecfaf4;
   }
 
-  .product-wall-surface {
+  /* Pure GPU-composited card shell: laid out once at crisp native expanded size (326px),
+     downscaled cleanly at rest (0.785 -> ~256px) and gliding symmetrically to 1:1 native 1.0 on active hover (ZERO layout reflow!) */
+  .product-wall-shell {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 0.9rem 0.9rem 1.05rem;
-    border-radius: 1.65rem;
-    background: var(--wall-surface);
-    color: var(--wall-ink);
-    transform: scale(1);
+    top: 50%;
+    left: 50%;
+    width: 326px;
+    transform: translate3d(-50%, -50%, 0) scale(0.785);
     transform-origin: center center;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.72),
-      0 18px 36px -18px rgba(20, 29, 46, 0.22);
-    transition:
-      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 20px 30px rgba(20, 29, 46, 0.22));
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
 
+  html[data-theme="dark"] .product-wall-shell {
+    filter: drop-shadow(0 24px 36px rgba(2, 6, 14, 0.68));
+  }
+
+  .product-wall-card[data-card-state="active"] .product-wall-shell {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+
+  .product-wall-surface {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    padding: 1.05rem 1.05rem 1.25rem;
+    border-radius: 1.95rem;
+    background: var(--wall-surface);
+    color: var(--wall-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
   html[data-theme="dark"] .product-wall-surface {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 22px 44px -16px rgba(2, 6, 14, 0.66);
-  }
-
-  .product-wall-card:hover .product-wall-surface,
-  .product-wall-card:focus-within .product-wall-surface {
-    transform: scale(1.1);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.88),
-      0 28px 58px -16px rgba(20, 29, 46, 0.36);
-  }
-
-  html[data-theme="dark"] .product-wall-card:hover .product-wall-surface,
-  html[data-theme="dark"] .product-wall-card:focus-within .product-wall-surface {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.65),
-      0 32px 66px -14px rgba(2, 6, 14, 0.86);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
   }
 
   .product-wall-main-trigger {
     display: flex;
     flex-direction: column;
-    gap: 0.78rem;
+    gap: 1.05rem;
     width: 100%;
     padding: 0;
     border: 0;
+    border-radius: 1.45rem;
     background: transparent;
     color: inherit;
     text-align: left;
     cursor: pointer;
   }
 
+  .product-wall-thumb {
+    width: 100%;
+    height: 176px;
+  }
+
   .product-wall-body {
-    padding-inline: 0.2rem;
+    padding-inline: 0.25rem;
+  }
+
+  .product-wall-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .product-wall-title {
     margin: 0;
-    font-size: 0.96rem;
+    font-family: var(--font-card-title);
+    font-size: 1.62rem;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 1.06;
     letter-spacing: -0.02em;
     color: var(--wall-ink);
     display: -webkit-box;
@@ -2209,59 +2772,83 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     overflow: hidden;
   }
 
-  .product-wall-meta {
-    margin: 0.3rem 0 0;
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--wall-meta);
-    text-transform: uppercase;
-  }
-
-  .product-wall-actions {
-    display: grid;
-    grid-template-rows: 0fr;
+  .product-wall-hover-mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    color: var(--wall-ink);
     opacity: 0;
+    transform: translate3d(5px, 0, 0);
     transition:
-      grid-template-rows 0.28s cubic-bezier(0.3, 0, 0.8, 0.15),
-      opacity 0.22s cubic-bezier(0.3, 0, 0.8, 0.15);
+      opacity 0.24s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .product-wall-card:hover .product-wall-actions,
-  .product-wall-card:focus-within .product-wall-actions {
-    grid-template-rows: 1fr;
+  .product-wall-card[data-card-state="active"] .product-wall-hover-mark {
+    opacity: 0.62;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Seamless GPU-translated bottom tray extending the exact card color with zero internal seam & zero reflow */
+  .product-wall-tray {
+    position: absolute;
+    top: calc(100% - 1.95rem);
+    left: 0;
+    right: 0;
+    z-index: 1;
+    padding: 2.35rem 1.05rem 1.05rem;
+    border-bottom-left-radius: 1.95rem;
+    border-bottom-right-radius: 1.95rem;
+    background: var(--wall-surface);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, -1.65rem, 0);
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease;
+    will-change: transform, opacity;
+  }
+
+  .product-wall-card[data-card-state="active"] .product-wall-tray {
     opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
     transition:
-      grid-template-rows 0.36s cubic-bezier(0.05, 0.7, 0.1, 1),
-      opacity 0.3s cubic-bezier(0.05, 0.7, 0.1, 1) 0.06s;
-  }
-
-  .product-wall-actions-clip {
-    min-height: 0;
-    overflow: hidden;
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.28s ease 0.05s;
   }
 
   .product-wall-actions-row {
     display: flex;
     justify-content: flex-end;
-    gap: 0.45rem;
-    padding-top: 0.75rem;
+    gap: 0.5rem;
   }
 
   .product-wall-chip-link,
   .product-wall-chip-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.3rem;
+    gap: 0.4rem;
     min-height: 44px;
-    padding: 0.4rem 0.85rem;
+    padding: 0.45rem 0.95rem;
     border: 0;
     border-radius: 0.68rem;
     font-family: var(--font-ui);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-weight: 600;
     line-height: 1;
+    transition:
+      filter 0.18s ease,
+      border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .product-wall-chip-link[data-bubble-captured="true"],
+  .product-wall-chip-cta[data-bubble-captured="true"] {
     transition:
       filter 0.18s ease,
       transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2296,35 +2883,66 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     }
 
     .product-showcase-stage {
-      padding-block: 4.25rem 1.75rem;
+      padding-block: 0;
     }
 
     .product-wall-window {
-      padding-block: 0.75rem 2.25rem;
+      padding-block: 4.25rem 1.5rem;
+    }
+
+    .product-heading-morph.is-docked-top {
+      transform: translate3d(
+          28px,
+          calc(34px - 4.25rem - 0.47 * clamp(2.4rem, 5.4vw, 4.5rem)),
+          0
+        )
+        scale(0.36);
+    }
+
+    .detail-carousel-item {
+      width: min(86vw, 460px);
     }
 
     .product-wall-canvas {
-      gap: 1.5rem;
-      padding-inline: 1.25rem;
+      --wall-row-gap: 2.75rem;
+      --wall-lower-shift: 5rem;
+      padding-inline: 1.75rem;
     }
 
-    .product-wall-row {
-      gap: 1.25rem;
+    .product-wall-canvas.is-infinite-loop {
+      padding-inline: 0;
     }
 
-    .product-wall-row-lower {
-      padding-left: 3.5rem;
+    .product-wall-cycle {
+      gap: 2.25rem;
     }
 
     .product-wall-card {
-      width: 242px;
-      height: 238px;
-      transform: translate3d(0, calc(var(--wall-y, 0px) * 0.4), 0);
+      width: 224px;
+      height: 208px;
+      transform: translate3d(calc(var(--wall-x, 0px) * 0.35), calc(var(--wall-y, 0px) * 0.4), 0);
     }
 
-    .product-wall-card:hover .product-wall-surface,
-    .product-wall-card:focus-within .product-wall-surface {
-      transform: scale(1.04);
+    .product-wall-shell {
+      width: 268px;
+      transform: translate3d(-50%, -50%, 0) scale(0.84);
+    }
+
+    .product-wall-card[data-card-state="active"] .product-wall-shell {
+      transform: translate3d(-50%, -54%, 0) scale(0.96);
+    }
+
+    .product-wall-thumb {
+      height: 148px;
+    }
+
+    .product-wall-title {
+      font-size: 1.42rem;
+    }
+
+    .product-parallax-prop {
+      width: calc(var(--prop-size, 84px) * 0.72);
+      height: calc(var(--prop-size, 84px) * 0.72);
     }
   }
 

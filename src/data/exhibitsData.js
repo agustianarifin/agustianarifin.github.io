@@ -502,6 +502,62 @@ export const PRODUCT_CATEGORIES = [
   { id: 'banners', label: 'Banners' },
 ];
 
+export const PRODUCT_PARALLAX_PROPS = [
+  { id: 'px-01', src: '/images/product-parallax/p01_01_wireless_gamepad.webp', leftPct: 3.2, topPct: 16, size: 96, rot: -12 },
+  { id: 'px-02', src: '/images/product-parallax/p11_11_flaky_butter_croissant.webp', leftPct: 7.4, topPct: 78, size: 88, rot: 11 },
+  { id: 'px-03', src: '/images/product-parallax/p20_13_holo_crystal_sphere.webp', leftPct: 11.6, topPct: 44, size: 92, rot: -8 },
+  { id: 'px-04', src: '/images/product-parallax/p06_23_rocket_launch.webp', leftPct: 15.8, topPct: 18, size: 86, rot: 14 },
+  { id: 'px-05', src: '/images/product-parallax/p16_09_number_8_chrome_iridesc.webp', leftPct: 20.1, topPct: 74, size: 82, rot: -10 },
+  { id: 'px-06', src: '/images/product-parallax/p02_11_esports_trophy.webp', leftPct: 24.3, topPct: 30, size: 94, rot: 8 },
+  { id: 'px-07', src: '/images/product-parallax/p12_03_iced_matcha_cream.webp', leftPct: 28.5, topPct: 82, size: 90, rot: -13 },
+  { id: 'px-08', src: '/images/product-parallax/p21_02_chrome_twisted_ring.webp', leftPct: 32.7, topPct: 15, size: 88, rot: 15 },
+  { id: 'px-09', src: '/images/product-parallax/p07_10_cloud_sync.webp', leftPct: 36.9, topPct: 52, size: 92, rot: -7 },
+  { id: 'px-10', src: '/images/product-parallax/p17_13_symbol_hashtag_cobalt.webp', leftPct: 41.2, topPct: 20, size: 80, rot: 12 },
+  { id: 'px-11', src: '/images/product-parallax/p03_42_boost_rocket.webp', leftPct: 45.4, topPct: 78, size: 94, rot: -14 },
+  { id: 'px-12', src: '/images/product-parallax/p13_02_hot_cappuccino_tulip.webp', leftPct: 49.6, topPct: 38, size: 86, rot: 9 },
+  { id: 'px-13', src: '/images/product-parallax/p22_17_holo_floating_rings.webp', leftPct: 53.8, topPct: 16, size: 98, rot: -11 },
+  { id: 'px-14', src: '/images/product-parallax/p08_17_bell_notification.webp', leftPct: 58.1, topPct: 76, size: 84, rot: 13 },
+  { id: 'px-15', src: '/images/product-parallax/p18_12_symbol_plus_emerald.webp', leftPct: 62.3, topPct: 46, size: 78, rot: -9 },
+  { id: 'px-16', src: '/images/product-parallax/p04_41_energy_potion.webp', leftPct: 66.5, topPct: 18, size: 92, rot: 10 },
+  { id: 'px-17', src: '/images/product-parallax/p14_07_brown_sugar_boba.webp', leftPct: 70.7, topPct: 80, size: 90, rot: -12 },
+  { id: 'px-18', src: '/images/product-parallax/p23_44_accent_orbit_planet.webp', leftPct: 74.9, topPct: 32, size: 94, rot: 14 },
+  { id: 'px-19', src: '/images/product-parallax/p09_42_shield_check.webp', leftPct: 79.2, topPct: 72, size: 84, rot: -8 },
+  { id: 'px-20', src: '/images/product-parallax/p19_11_symbol_percent_coral.webp', leftPct: 83.4, topPct: 17, size: 82, rot: 11 },
+  { id: 'px-21', src: '/images/product-parallax/p05_45_health_heart_gem.webp', leftPct: 87.6, topPct: 50, size: 90, rot: -13 },
+  { id: 'px-22', src: '/images/product-parallax/p15_01_iced_caramel_macchiato.webp', leftPct: 91.8, topPct: 82, size: 88, rot: 9 },
+  { id: 'px-23', src: '/images/product-parallax/p24_43_accent_glass_droplet.webp', leftPct: 95.5, topPct: 24, size: 84, rot: -10 },
+  { id: 'px-24', src: '/images/product-parallax/p10_01_spark_ai.webp', leftPct: 98.4, topPct: 64, size: 86, rot: 12 },
+];
+
+function buildProductMedia(id) {
+  return {
+    showcaseImage: `/images/products/${id}-thumb.webp`,
+    bannerImage: `/images/products/${id}-banner.webp`,
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Showcase',
+        src: `/images/products/${id}-banner.webp`,
+      },
+      {
+        id: 'grid',
+        label: '50 Assets',
+        src: `/images/products/${id}-grid.webp`,
+      },
+      {
+        id: 'spread',
+        label: 'Detail Spread',
+        src: `/images/products/${id}-spread.webp`,
+      },
+      {
+        id: 'categories',
+        label: 'Categories',
+        src: `/images/products/${id}-categories.webp`,
+      },
+    ],
+  };
+}
+
 export const BEHANCE_PRODUCTS = [
   {
     id: 'prod-01',
@@ -514,9 +570,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       'Koleksi 50 ikon antarmuka 3D bertema gaming, esports, dan ekosistem Web3 untuk landing page, dasbor komunitas, dan aplikasi interaktif.',
+    fullDescription:
+      'Koleksi 50 ikon 3D bergaya matte carbon slate dengan aksen kaca neon magenta dan lime yang dirancang khusus untuk portal turnamen esports, overlay streamer, dasbor komunitas gaming, serta antarmuka Web3. Seluruh aset dirender dari sudut 3/4 isometrik seragam dengan latar belakang transparan murni (PNG 2048px, PNG 1024px, dan WebP 512px) sehingga langsung siap pakai di Figma, Framer, React, Webflow, maupun Canva tanpa perlu masking ulang.',
     behanceUrl:
       'https://www.behance.net/gallery/260286085/Gaming-Esports-Web3-50-3D-UI-Icons-(Vol-14)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-01'),
     palette: ['#4f46e5', '#06b6d4'],
   },
   {
@@ -530,9 +588,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       'Set 50 ikon 3D bertema energi terbarukan, keberlanjutan lingkungan, dan laporan ESG untuk pitch deck dan antarmuka produk iklim.',
+    fullDescription:
+      'Paket 50 ikon 3D bertema energi bersih, panel surya, turbin angin, kendaraan listrik, daur ulang, dan metrik keberlanjutan ESG. Setiap ikon memiliki pencahayaan studio lembut dengan latar transparan penuh (PNG 2048px, 1024px, dan WebP 512px) yang rapi di tema terang maupun gelap untuk pitch deck, website iklim, laporan korporat, dan produk SaaS.',
     behanceUrl:
       'https://www.behance.net/gallery/260245595/Green-Energy-ESG-50-3D-UI-Icons-(Vol-13)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-02'),
     palette: ['#059669', '#0ea5e9'],
   },
   {
@@ -546,9 +606,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       'Paket 50 ikon 3D kuliner, kopi, dan kafe untuk aplikasi pemesanan makanan, menu digital, serta kampanye F&B.',
+    fullDescription:
+      'Koleksi 50 ikon 3D bertema kafe, kopi, roti artisan, hidangan populer, hingga perlengkapan pesan-antar makanan dengan detail material hangat yang menggugah selera. Disertai file transparan siap tempel (PNG 2048px, 1024px, dan WebP 512px) untuk aplikasi food delivery, menu digital, landing page restoran, serta konten promosi F&B.',
     behanceUrl:
       'https://www.behance.net/gallery/260236987/Food-Cafe-Culinary-50-3D-UI-Icons-(Vol-12)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-03'),
     palette: ['#d97706', '#f43f5e'],
   },
   {
@@ -562,9 +624,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 latar belakang korporat bernuansa biru bersih untuk website SaaS, presentasi bisnis, laporan tahunan, dan header produk teknologi.',
+    fullDescription:
+      'Set 50 latar belakang 4K UHD (3840 x 2160 px) dengan komposisi biru korporat yang bersih, gradasi arsitektural, dan permainan cahaya kaca halus. Dirancang khusus agar ruang teks tetap lapang dan mudah dibaca untuk hero section SaaS, dek presentasi eksekutif, laporan tahunan, serta materi kampanye B2B.',
     behanceUrl:
       'https://www.behance.net/gallery/260285679/Corporate-Clean-Blue-50-4K-Backgrounds-(Vol-08)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-04'),
     palette: ['#2563eb', '#38bdf8'],
   },
   {
@@ -578,9 +642,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       'Koleksi 50 latar belakang pola geometris Islami bernuansa elegan untuk undangan digital, kampanye musiman, dan desain cetak.',
+    fullDescription:
+      'Koleksi 50 latar belakang 4K UHD (3840 x 2160 px) yang memadukan ornamen geometris Islami, aksen emas hangat, zamrud, dan marmer putih bersih. Cocok untuk undangan digital, ucapan hari raya, kampanye Ramadan dan Idul Fitri, poster acara, hingga latar video presentasi dengan kualitas cetak 300 DPI.',
     behanceUrl:
       'https://www.behance.net/gallery/260245287/Islamic-Geometric-Luxury-50-Backgrounds-(Vol-07)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-05'),
     palette: ['#047857', '#d97706'],
   },
   {
@@ -594,9 +660,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 latar belakang holografis, kaca kaustik, dan synthwave beresolusi 4K yang siap pakai untuk hero section, poster, dan cover media.',
+    fullDescription:
+      'Paket 50 latar belakang 4K UHD (3840 x 2160 px) yang mencakup spektrum liquid holographic chrome, kaca kaustik prismatik, horizon synthwave retro-futuristik, hingga streak cahaya kinetik. Format widescreen 16:9 bebas watermark, siap langsung dipakai di Figma, Framer, After Effects, Photoshop, maupun latar hero website modern.',
     behanceUrl:
       'https://www.behance.net/gallery/260245229/Vibrant-Holo-Synthwave-50-Backgrounds-(Vol-06)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-06'),
     palette: ['#7c3aed', '#06b6d4'],
   },
   {
@@ -610,9 +678,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 latar belakang cahaya matahari lembut, bayangan daun botani, dan efek bokeh hangat untuk brand lifestyle dan editorial.',
+    fullDescription:
+      '50 latar belakang 4K UHD (3840 x 2160 px) bernuansa natural dengan bias sinar matahari sore, siluet bayangan dedaunan botani, dan bokeh organik lembut. Sangat cocok untuk brand skincare, editorial lifestyle, lookbook produk natural, serta tampilan header yang menenangkan.',
     behanceUrl:
       'https://www.behance.net/gallery/260236693/Sunlit-Botanical-Bokeh-50-Backgrounds-(Vol-05)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-07'),
     palette: ['#16a34a', '#ca8a04'],
   },
   {
@@ -626,9 +696,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 latar belakang tekstur kertas, linen alami, dan bayangan minimalis beresolusi 4K untuk portofolio editorial dan katalog produk.',
+    fullDescription:
+      'Koleksi 50 latar belakang 4K UHD (3840 x 2160 px) berkarakter taktil dari serat kertas halus, kain linen netral, dan jatuhan bayangan jendela yang tenang. Dirancang untuk portofolio desainer, katalog brand minimalis, presentasi arsitektur, serta tipografi editorial.',
     behanceUrl:
       'https://www.behance.net/gallery/260236651/Paper-Shadow-Linen-50-4K-Backgrounds-(Vol-04)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-08'),
     palette: ['#64748b', '#94a3b8'],
   },
   {
@@ -642,9 +714,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 tekstur kaca buram (frosted) dan fluted glass 4K untuk overlay UI, kartu produk glassmorphism, serta komposisi grafis modern.',
+    fullDescription:
+      'Set 50 tekstur kaca frosted, fluted glass beralur vertikal, dan kaca dichroic beresolusi 4K UHD (3840 x 2160 px). Ideal dipakai sebagai layer overlay blend mode, latar kartu UI modern, poster pameran, maupun aksen kedalaman visual pada desain web dan presentasi.',
     behanceUrl:
       'https://www.behance.net/gallery/260285825/Frosted-Fluted-Glass-50-4K-Textures-(Vol-05)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-09'),
     palette: ['#0284c7', '#818cf8'],
   },
   {
@@ -658,9 +732,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 tekstur kain sutra, linen, dan beludru beresolusi 4K dengan detail lipatan lembut untuk proyek fashion, kecantikan, dan branding.',
+    fullDescription:
+      '50 tekstur kain mewah beresolusi 4K UHD (3840 x 2160 px) menampilkan jatuhan lipatan sutra berkilau, tenunan linen organik, dan beludru pekat dengan pencahayaan studio lembut. Siap memperkaya visual kampanye fashion, kemasan kosmetik, undangan eksklusif, dan moodboard branding.',
     behanceUrl:
       'https://www.behance.net/gallery/260285761/Silk-Linen-Velvet-50-4K-Textures-(Vol-04)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-10'),
     palette: ['#9333ea', '#ec4899'],
   },
   {
@@ -674,9 +750,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 permukaan logam brushed aluminium dan krom reflektif 4K untuk desain industrial, otomotif, dan presentasi perangkat keras.',
+    fullDescription:
+      'Koleksi 50 tekstur logam 4K UHD (3840 x 2160 px) meliputi brushed aluminum, titanium matte, foil metalik, dan permukaan krom cair reflektif. Tajam hingga zoom 100% untuk keperluan desain industrial, peluncuran perangkat keras, kemasan teknologi, serta elemen grafis bernuansa presisi.',
     behanceUrl:
       'https://www.behance.net/gallery/260245393/Brushed-Metal-Chrome-50-4K-Textures-(Vol-03)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-11'),
     palette: ['#475569', '#0ea5e9'],
   },
   {
@@ -690,9 +768,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 tekstur batu marmer, terrazzo, dan travertine alami untuk presentasi interior, kemasan produk premium, dan editorial arsitektur.',
+    fullDescription:
+      'Set 50 tekstur batu alam 4K UHD (3840 x 2160 px) mencakup urat marmer Carrara, travertine hangat, granit, dan pola terrazzo kontemporer. Memberi sentuhan material arsitektural yang realistis untuk presentasi interior, kemasan produk gaya hidup, hingga latar katalog e-commerce.',
     behanceUrl:
       'https://www.behance.net/gallery/260236805/Marble-Terrazzo-Travertine-50-Textures-(Vol-02)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-12'),
     palette: ['#78716c', '#0284c7'],
   },
   {
@@ -706,9 +786,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 panggung mockup produk bergaya krom futuristik dan aksen neon untuk menampilkan gadget, skincare modern, atau aset digital.',
+    fullDescription:
+      '50 panggung podium mockup 4K UHD (3840 x 2160 px) dengan material liquid chrome, lengkungan titanium, dan rim cahaya cyan-ultraviolet. Cukup tempatkan foto produk Anda di atas podium untuk menghasilkan visual peluncuran gadget, parfum modern, perangkat audio, atau showcase produk digital sekelas studio.',
     behanceUrl:
       'https://www.behance.net/gallery/260285563/Futuristic-Chrome-Neon-50-4K-Stages-(Vol-07)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-13'),
     palette: ['#6366f1', '#06b6d4'],
   },
   {
@@ -722,9 +804,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 panggung mockup bernuansa pasir pantai, batu travertine, dan pencahayaan alami untuk katalog produk kecantikan dan gaya hidup.',
+    fullDescription:
+      'Koleksi 50 panggung mockup 4K UHD (3840 x 2160 px) berlatar pasir pantai lembut, batu karang halus, dan sinar matahari pesisir yang bersih. Sangat ideal untuk menonjolkan botol skincare, sunscreen, parfum musiman, serta produk gaya hidup di media sosial dan toko online.',
     behanceUrl:
       'https://www.behance.net/gallery/260245169/Coastal-Sand-Stone-50-4K-Mockup-Stages-(Vol-06)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-14'),
     palette: ['#0284c7', '#d97706'],
   },
   {
@@ -738,9 +822,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 panggung kayu hangat dengan pencahayaan siang hari dan elemen daun alami untuk showcase kemasan organik dan kriya.',
+    fullDescription:
+      'Set 50 panggung mockup 4K UHD (3840 x 2160 px) memadukan blok kayu natural, bayangan cahaya jendela siang hari, dan aksen dedaunan segar. Cocok untuk menampilkan kemasan kopi, kosmetik organik, aromaterapi, maupun produk kriya yang mengedepankan kesan hangat dan autentik.',
     behanceUrl:
       'https://www.behance.net/gallery/260245125/Botanical-Wood-Daylight-50-4K-Mockups-(Vol-05)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-15'),
     palette: ['#15803d', '#b45309'],
   },
   {
@@ -754,9 +840,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 panggung podium minimalis dengan lengkungan arsitektural warna pastel lembut untuk etalase e-commerce dan konten media sosial.',
+    fullDescription:
+      '50 panggung podium mockup 4K UHD (3840 x 2160 px) dengan geometri lengkungan minimalis berpalet pastel lembut dan pencahayaan difus yang rapi. Memudahkan pembuatan katalog e-commerce, banner promosi produk kecantikan, dan feed Instagram yang seragam.',
     behanceUrl:
       'https://www.behance.net/gallery/260236589/Pastel-Minimalist-Arches-50-4K-Mockups-(Vol-04)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-16'),
     palette: ['#8b5cf6', '#ec4899'],
   },
   {
@@ -770,9 +858,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 panggung obsidian gelap dengan aksen emas metalik untuk presentasi parfum, jam tangan, dan produk mewah.',
+    fullDescription:
+      'Koleksi 50 panggung mockup 4K UHD (3840 x 2160 px) bertema batu obsidian gelap, marmer hitam matte, dan garis emas metalik dengan tata cahaya dramatis. Dirancang untuk menaikkan nilai visual produk premium seperti parfum, jam tangan, perhiasan, dan kemasan edisi terbatas.',
     behanceUrl:
       'https://www.behance.net/gallery/260236483/Dark-Obsidian-Gold-50-4K-Mockup-Stages-(Vol-03)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-17'),
     palette: ['#334155', '#d97706'],
   },
   {
@@ -786,9 +876,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       '50 ornamen 3D Ramadan dan Idul Fitri berlatar transparan seperti lentera, bulan sabit, dan kubah untuk banner dan ucapan digital.',
+    fullDescription:
+      'Paket 50 ornamen 3D bertema Ramadan dan Idul Fitri mencakup lentera fanoos, bulan sabit emas, bintang geometris, ketupat, hingga kubah masjid berfinishing elegan. Seluruh file berlatar transparan murni (PNG 2048px, 1024px, dan WebP 512px) siap langsung disusun untuk poster, banner promo, dan kartu ucapan.',
     behanceUrl:
       'https://www.behance.net/gallery/260286009/Ramadan-Eid-Ornaments-50-3D-PNGs-(Vol-06)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-18'),
     palette: ['#059669', '#eab308'],
   },
   {
@@ -802,9 +894,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       '50 angka dan lencana promo 3D bergaya glossy untuk menonjolkan diskon, pencapaian angka, dan highlight kampanye.',
+    fullDescription:
+      'Koleksi 50 angka, simbol mata uang, persen, tanda seru, serta lencana 3D bertekstur glossy chrome dan warna cerah. Sangat praktis untuk menyorot promo diskon, angka statistik pada deck presentasi, countdown peluncuran, maupun thumbnail konten media sosial (PNG 2048px, 1024px, WebP 512px).',
     behanceUrl:
       'https://www.behance.net/gallery/260285949/Glossy-3D-Numbers-Badges-50-PNGs-(Vol-05)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-19'),
     palette: ['#2563eb', '#a855f7'],
   },
   {
@@ -818,9 +912,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       '50 elemen 3D dedaunan tropis dan bunga berlatar transparan untuk memperkaya komposisi poster, kemasan, dan landing page.',
+    fullDescription:
+      'Set 50 elemen 3D botani terdiri dari daun monstera, palem, pakis, eucalyptus, hingga kelopak bunga dengan tekstur permukaan organik realistis. Sudah dipotong rapi pada latar transparan (PNG 2048px, 1024px, WebP 512px) untuk komposisi poster, header website natural, dan desain kemasan.',
     behanceUrl:
       'https://www.behance.net/gallery/260245539/Botanical-Leaves-Flowers-50-3D-PNGs-(Vol-04)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-20'),
     palette: ['#10b981', '#0284c7'],
   },
   {
@@ -834,9 +930,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       '50 properti 3D cangkir kopi, pastry, dan perlengkapan kafe siap tempel untuk promosi kuliner dan aplikasi pemesanan.',
+    fullDescription:
+      '50 properti 3D kuliner dan kafe mencakup iced caramel macchiato, matcha latte, cappuccino, croissant renyah, boba, serta perlengkapan seduh kopi. Dirender beresolusi tinggi dengan latar transparan bersih (PNG 2048px, 1024px, WebP 512px) untuk kampanye kedai kopi, menu digital, dan iklan F&B.',
     behanceUrl:
       'https://www.behance.net/gallery/260245459/Food-Coffee-Cafe-50-3D-Props-PNG-(Vol-03)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-21'),
     palette: ['#b45309', '#f97316'],
   },
   {
@@ -850,9 +948,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: 'High-Res Render',
     summary:
       '50 bentuk abstrak kaca cair dan krom 3D untuk aksen hero website modern, identitas visual startup, dan presentasi kreatif.',
+    fullDescription:
+      'Koleksi 50 bentuk geometris dan organik 3D bergaya kaca cair (liquid glass), krom cair, cincin melayang, hingga bola kristal holografis. Seluruh objek berlatar transparan murni (PNG 2048px, 1024px, dan WebP 512px) yang menyatu rapi di website modern, deck produk teknologi, maupun poster editorial.',
     behanceUrl:
       'https://www.behance.net/gallery/260236919/Liquid-Glass-Chrome-50-3D-Shapes-(Vol-02)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-22'),
     palette: ['#3b82f6', '#8b5cf6'],
   },
   {
@@ -866,9 +966,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 template latar banner 4K bertema Black Friday dan Mega Sale untuk hero e-commerce, iklan digital, dan flash sale.',
+    fullDescription:
+      '50 latar banner promosi 4K UHD (3840 x 2160 px) bertema Black Friday dan Mega Sale dengan komposisi obsidian gelap, sorot emas metalik, dan aksen merah crimson yang menyisakan ruang kosong lega bagi tipografi diskon Anda. Siap langsung dipakai untuk hero e-commerce, kampanye flash sale, dan iklan digital.',
     behanceUrl:
       'https://www.behance.net/gallery/260285879/Black-Friday-Mega-Sale-50-4K-Banners-(Vol-03)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-23'),
     palette: ['#4f46e5', '#e11d48'],
   },
   {
@@ -882,9 +984,11 @@ export const BEHANCE_PRODUCTS = [
     resolution: '3840 × 2160 px',
     summary:
       '50 latar banner 4K bertema Natal dan Tahun Baru siap pakai untuk kampanye akhir tahun, newsletter, dan media sosial.',
+    fullDescription:
+      'Koleksi 50 latar banner 4K UHD (3840 x 2160 px) bertema Natal dan perayaan Tahun Baru dengan pencahayaan bokeh hangat, ornamen musim dingin, serta area teks yang bersih. Praktis digunakan untuk kampanye liburan akhir tahun, header newsletter, banner toko online, hingga kartu ucapan korporat.',
     behanceUrl:
       'https://www.behance.net/gallery/260237019/Christmas-New-Year-50-4K-Banners-(Vol-02)',
-    showcaseImage: null,
+    ...buildProductMedia('prod-24'),
     palette: ['#dc2626', '#059669'],
   },
 ];

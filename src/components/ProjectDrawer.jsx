@@ -65,6 +65,16 @@ export default function ProjectDrawer({
   const scrollContainerRef = useRef(null);
   const tabRefs = useRef([]);
 
+  const currentIndex = item
+    ? allProjects.findIndex((p) => p.id === item.id)
+    : -1;
+  const prevProject =
+    currentIndex > 0 ? allProjects[currentIndex - 1] : null;
+  const nextProject =
+    currentIndex >= 0 && currentIndex < allProjects.length - 1
+      ? allProjects[currentIndex + 1]
+      : null;
+
   useEffect(() => {
     setActiveTab('overview');
     setActionNotice('');
@@ -77,13 +87,50 @@ export default function ProjectDrawer({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
       if (event.key === 'Escape') {
         onClose();
+        return;
+      }
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName))
+      ) {
+        return;
+      }
+      const scroller = scrollContainerRef.current;
+      if (event.key === 'ArrowDown' && scroller) {
+        event.preventDefault();
+        scroller.scrollBy({ top: 185, behavior: 'smooth' });
+      } else if (event.key === 'ArrowUp' && scroller) {
+        event.preventDefault();
+        scroller.scrollBy({ top: -185, behavior: 'smooth' });
+      } else if (event.key === 'PageDown' && scroller) {
+        event.preventDefault();
+        scroller.scrollBy({
+          top: Math.round(window.innerHeight * 0.78),
+          behavior: 'smooth',
+        });
+      } else if (event.key === 'PageUp' && scroller) {
+        event.preventDefault();
+        scroller.scrollBy({
+          top: -Math.round(window.innerHeight * 0.78),
+          behavior: 'smooth',
+        });
+      } else if (event.key === 'ArrowRight' && nextProject) {
+        event.preventDefault();
+        onNavigateProject?.(nextProject);
+      } else if (event.key === 'ArrowLeft' && prevProject) {
+        event.preventDefault();
+        onNavigateProject?.(prevProject);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, onNavigateProject, prevProject, nextProject]);
 
   if (!item) return null;
 
@@ -92,12 +139,6 @@ export default function ProjectDrawer({
   const topBarBg = isDark
     ? 'rgba(9, 12, 26, 0.90)'
     : 'rgba(244, 246, 255, 0.90)';
-
-  const currentIndex = allProjects.findIndex((p) => p.id === item.id);
-  const prevProject =
-    currentIndex > 0 ? allProjects[currentIndex - 1] : null;
-  const nextProject =
-    currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null;
 
   const activeTabIndex = Math.max(
     0,

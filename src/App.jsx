@@ -6,8 +6,6 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import HomeSection from './components/HomeSection';
 import Navbar from './components/Navbar';
-import ProductDrawer from './components/ProductDrawer';
-import ProductsDetailPage from './components/ProductsDetailPage';
 import ProductsSection from './components/ProductsSection';
 import ProjectDrawer from './components/ProjectDrawer';
 import ProjectsDetailPage from './components/ProjectsDetailPage';
@@ -19,7 +17,6 @@ import {
   CURATOR_PROFILE,
   EXHIBITS,
   NAV_SECTIONS,
-  PRODUCT_CATEGORIES,
   PRODUCT_STORE_LINKS,
   SKILL_CATEGORIES,
 } from './data/exhibitsData';
@@ -144,10 +141,14 @@ export default function App() {
 
   // Full-page "Selengkapnya" overlay per menu (horizontal slide smooth ease-in-out)
   const [expandedSection, setExpandedSection] = useState(null);
+  // In-place choreographed expanded unlimited loop for #product (no page slide)
+  const [isProductCatalogOpen, setIsProductCatalogOpen] = useState(false);
 
-  // Full-page single-item detail drawer (circular GPU View Transition)
+  // Full-page single-item detail drawer for #project, and in-place card-to-left detail for #product
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
+
+  const isProductStageExpanded = Boolean(isProductCatalogOpen || selectedProduct);
 
   const holoBgRef = useRef(null);
   const contactBgRef = useRef(null);
@@ -161,6 +162,7 @@ export default function App() {
   const isAnyOverlayOpen = Boolean(
     isWelcomeVisible ||
       expandedSection ||
+      isProductCatalogOpen ||
       selectedProject ||
       selectedProduct
   );
@@ -217,7 +219,7 @@ export default function App() {
   }, [introPhase]);
 
   useEffect(() => {
-    if (welcomeStatus !== 'closed') {
+    if (welcomeStatus !== 'closed' || isProductStageExpanded) {
       document.documentElement.style.overflow = 'hidden';
     } else if (
       !expandedSection &&
@@ -229,6 +231,7 @@ export default function App() {
   }, [
     welcomeStatus,
     expandedSection,
+    isProductStageExpanded,
     selectedProject,
     selectedProduct,
   ]);
@@ -504,17 +507,19 @@ export default function App() {
 
   // Zero-flicker GPU circular View Transition (close single item detail)
   const closeItemDetail = useCallback(() => {
-    if (isTransitioningRef.current) return;
-
     const clearState = () => {
-      if (!expandedSection) {
+      if (!expandedSection && !isProductCatalogOpen) {
         document.documentElement.style.overflow = '';
       }
       setSelectedProject(null);
       setSelectedProduct(null);
     };
 
-    if (reducedMotion || typeof document.startViewTransition !== 'function') {
+    if (
+      isTransitioningRef.current ||
+      reducedMotion ||
+      typeof document.startViewTransition !== 'function'
+    ) {
       clearState();
       window.requestAnimationFrame(() =>
         itemTriggerRef.current?.focus?.({ preventScroll: true })
@@ -564,17 +569,20 @@ export default function App() {
       isTransitioningRef.current = false;
       itemTriggerRef.current?.focus?.({ preventScroll: true });
     });
-  }, [reducedMotion, expandedSection]);
+  }, [reducedMotion, expandedSection, isProductCatalogOpen]);
 
   const handleOpenProject = useCallback(
     (project, event) => openItemDetail('project', project, event),
     [openItemDetail]
   );
 
-  const handleOpenProduct = useCallback(
-    (product, event) => openItemDetail('product', product, event),
-    [openItemDetail]
-  );
+  const handleOpenProduct = useCallback((product) => {
+    setSelectedProduct(product);
+  }, []);
+
+  const handleCloseProduct = useCallback(() => {
+    setSelectedProduct(null);
+  }, []);
 
   const themeMoods =
     SECTION_MOODS_BY_THEME[theme] || SECTION_MOODS_BY_THEME.light;
@@ -599,8 +607,21 @@ export default function App() {
         navSections={NAV_SECTIONS}
         activeSection={activeSection}
         theme={theme}
+        compactLeft={isProductStageExpanded}
         onToggleTheme={toggleTheme}
-        onNavigate={scrollToSection}
+        onNavigate={(sectionId, event) => {
+          if (isProductStageExpanded) {
+            setSelectedProduct(null);
+            setIsProductCatalogOpen(false);
+            document.documentElement.style.overflow = '';
+            if (sectionId === 'product') return;
+            window.requestAnimationFrame(() => {
+              scrollToSection(sectionId, event);
+            });
+            return;
+          }
+          scrollToSection(sectionId, event);
+        }}
       />
 
       <main id="main-content" className="relative z-20 flex-1">
@@ -629,6 +650,7 @@ export default function App() {
             projects={EXHIBITS}
             theme={theme}
             reducedMotion={reducedMotion}
+            isInteractive={!isAnyOverlayOpen}
             onScrollToY={scrollToY}
             onSelectProject={handleOpenProject}
             onOpenDetail={() => openSectionDetail('project')}
@@ -636,13 +658,14 @@ export default function App() {
 
           <ProductsSection
             products={BEHANCE_PRODUCTS}
-            categories={PRODUCT_CATEGORIES}
             storeLinks={PRODUCT_STORE_LINKS}
             theme={theme}
             reducedMotion={reducedMotion}
-            onScrollToY={scrollToY}
+            isCatalogOpen={isProductCatalogOpen}
+            selectedProduct={selectedProduct}
+            onToggleCatalog={setIsProductCatalogOpen}
             onSelectProduct={handleOpenProduct}
-            onOpenDetail={() => openSectionDetail('product')}
+            onCloseProduct={handleCloseProduct}
           />
 
           <ContactSection
@@ -705,41 +728,15 @@ export default function App() {
         />
       ) : null}
 
-      {expandedSection === 'product' ? (
-        <ProductsDetailPage
-          products={BEHANCE_PRODUCTS}
-          categories={PRODUCT_CATEGORIES}
-          storeLinks={PRODUCT_STORE_LINKS}
-          theme={theme}
-          isSuspended={Boolean(selectedProject || selectedProduct)}
-          onClose={() => closeSectionDetail()}
-          onSelectProduct={handleOpenProduct}
-          onNavigateSection={(nextId) => closeSectionDetail(nextId)}
-        />
-      ) : null}
-
-      {/* Single-Item Full-Screen Detail Views (layered above Selengkapnya when opened from inside) */}
+      {/* Single-Item Full-Screen Detail View for #project */}
       {selectedProject ? (
-        <div className="relative z-[60]">
+        <div className="relative z-[70]">
           <ProjectDrawer
             item={selectedProject}
             theme={theme}
             onClose={closeItemDetail}
             onNavigateProject={setSelectedProject}
             allProjects={EXHIBITS}
-          />
-        </div>
-      ) : null}
-
-      {selectedProduct ? (
-        <div className="relative z-[60]">
-          <ProductDrawer
-            item={selectedProduct}
-            theme={theme}
-            storeLinks={PRODUCT_STORE_LINKS}
-            onClose={closeItemDetail}
-            onNavigateProduct={setSelectedProduct}
-            allProducts={BEHANCE_PRODUCTS}
           />
         </div>
       ) : null}

@@ -145,6 +145,7 @@ export default function ProjectsSection({
   projects = [],
   theme = 'light',
   reducedMotion = false,
+  isInteractive = true,
   onScrollToY,
   onSelectProject,
   onOpenDetail,
@@ -274,6 +275,43 @@ export default function ProjectsSection({
     },
     [count, reducedMotion, applyFanTransforms, onScrollToY]
   );
+
+  // Keyboard ArrowLeft / ArrowRight cycles the fanned project deck when #project is active in viewport
+  useEffect(() => {
+    if (!isInteractive || count <= 1) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName))
+      ) {
+        return;
+      }
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+
+      const track = trackRef.current;
+      if (!track) return;
+      const tr = track.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (tr.top <= vh * 0.4 && tr.bottom >= vh * 0.6) {
+        event.preventDefault();
+        const delta = event.key === 'ArrowRight' ? 1 : -1;
+        jumpToCard(frontIndexRef.current + delta);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isInteractive, count, jumpToCard]);
 
   const activeProject = projects[frontIndex] || projects[0];
 
