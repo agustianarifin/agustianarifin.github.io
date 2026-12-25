@@ -1,344 +1,191 @@
 import React, { useState } from 'react';
+import HoloCausticBackground from './HoloCausticBackground';
 
-export default function ContactSection({ email, onOpenDetail }) {
-  const [guestName, setGuestName] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestMessage, setGuestMessage] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [formStatus, setFormStatus] = useState({ type: 'idle', message: '' });
-  const [draftMailto, setDraftMailto] = useState('');
-  const [draftPlainText, setDraftPlainText] = useState('');
-  const [copiedState, setCopiedState] = useState('');
+const CONTACT_STICKERS = [
+  // Left constellation (4 Liquid Glass & Chrome 3D elements from Nifirart Drive pack)
+  {
+    id: 'tiles',
+    src: '/images/contact-stickers/38_geo_floating_tiles.webp',
+    posClass: 'left-[7%] top-[11%] md:left-[6%] md:top-[16%] lg:left-[5%] lg:top-[16%]',
+    sizeClass: 'w-11 sm:w-12 lg:w-[62px]',
+    rot: '-8deg',
+  },
+  {
+    id: 'sphere',
+    src: '/images/contact-stickers/13_holo_crystal_sphere.webp',
+    posClass: 'hidden lg:block lg:left-[15%] lg:top-[25%]',
+    sizeClass: 'w-[54px]',
+    rot: '10deg',
+  },
+  {
+    id: 'cube',
+    src: '/images/contact-stickers/33_geo_hollow_cube.webp',
+    posClass: 'hidden lg:block lg:left-[9%] lg:top-[56%]',
+    sizeClass: 'w-[58px]',
+    rot: '-7deg',
+  },
+  {
+    id: 'ring',
+    src: '/images/contact-stickers/02_chrome_twisted_ring.webp',
+    posClass: 'left-[8%] bottom-[16%] md:left-[7%] md:bottom-[20%] lg:left-[6%] lg:bottom-[24%]',
+    sizeClass: 'w-11 sm:w-12 lg:w-[60px]',
+    rot: '6deg',
+  },
+  // Right constellation (4 Liquid Glass & Chrome 3D elements organically staggered)
+  {
+    id: 'droplet',
+    src: '/images/contact-stickers/43_accent_glass_droplet.webp',
+    posClass: 'hidden lg:block lg:right-[15%] lg:top-[24%]',
+    sizeClass: 'w-[52px]',
+    rot: '-9deg',
+  },
+  {
+    id: 'planet',
+    src: '/images/contact-stickers/44_accent_orbit_planet.webp',
+    posClass: 'right-[7%] top-[11%] md:right-[6%] md:top-[16%] lg:right-[5%] lg:top-[15%]',
+    sizeClass: 'w-11 sm:w-12 lg:w-[62px]',
+    rot: '9deg',
+  },
+  {
+    id: 'rings',
+    src: '/images/contact-stickers/17_holo_floating_rings.webp',
+    posClass: 'hidden lg:block lg:right-[9%] lg:top-[55%]',
+    sizeClass: 'w-[58px]',
+    rot: '7deg',
+  },
+  {
+    id: 'capsule',
+    src: '/images/contact-stickers/39_geo_capsule_pill.webp',
+    posClass: 'right-[8%] bottom-[16%] md:right-[7%] md:bottom-[20%] lg:right-[6%] lg:bottom-[24%]',
+    sizeClass: 'w-11 sm:w-12 lg:w-[60px]',
+    rot: '-7deg',
+  },
+];
 
-  const handleCopy = async (text, key) => {
+/**
+ * #contact: Clean solid-canvas direct contact centerpiece inspired by playful editorial minimalism.
+ * - Solid theme surface (no busy background shader), curved bottom arch overlapping the Footer
+ * - Two-tone "Let's Build Something" display headline + concise grounded description + direct action pills
+ * - 8 subtle, tidily placed Liquid Glass & Chrome 3D stickers from Nifirart's Drive pack framing the open space
+ */
+export default function ContactSection({
+  profile,
+  theme = 'light',
+  mood,
+  contactBgRef,
+  isBgActive = true,
+  reducedMotion = false,
+}) {
+  const email = profile.email;
+  const contactSocials = profile.socials.filter((soc) => soc.id !== 'behance');
+  const isDark = theme === 'dark';
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopiedState(key);
-      window.setTimeout(() => setCopiedState(''), 2200);
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
-      setCopiedState('');
+      setCopiedEmail(false);
     }
-  };
-
-  const handleContactSubmit = (event) => {
-    event.preventDefault();
-    const trimmedName = guestName.trim();
-    const trimmedEmail = guestEmail.trim();
-    const trimmedMsg = guestMessage.trim();
-    const nextErrors = {};
-
-    if (!trimmedName) nextErrors.name = 'Nama wajib diisi.';
-    if (!trimmedEmail) {
-      nextErrors.email = 'Alamat surel wajib diisi.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      nextErrors.email = 'Format surel belum valid (contoh: nama@domain.com).';
-    }
-    if (!trimmedMsg) nextErrors.message = 'Pesan wajib diisi.';
-
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
-      setFormStatus({
-        type: 'error',
-        message: 'Mohon periksa kolom yang ditandai sebelum mengirim.',
-      });
-      return;
-    }
-
-    setFieldErrors({});
-    setFormStatus({ type: 'loading', message: 'Menyiapkan draf surel...' });
-
-    const subject = `Diskusi Proyek dari ${trimmedName}`;
-    const body = `Halo Agustian,\n\nNama: ${trimmedName}\nSurel: ${trimmedEmail}\n\nPesan:\n${trimmedMsg}`;
-    const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    setDraftMailto(mailtoHref);
-    setDraftPlainText(`Kepada: ${email}\nSubjek: ${subject}\n\n${body}`);
-
-    window.setTimeout(() => {
-      setGuestName('');
-      setGuestEmail('');
-      setGuestMessage('');
-      setFormStatus({
-        type: 'success',
-        message: `Draf pesan dari ${trimmedName} siap dikirim ke ${email}.`,
-      });
-    }, 180);
   };
 
   return (
     <section
       id="contact"
       aria-labelledby="heading-kontak"
-      className="flex scroll-mt-24 flex-col justify-between gap-5 py-16 lg:py-24"
+      data-testid="contact-section"
+      className="contact-curtain-section relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[var(--bg-obsidian)] px-6 pt-24 pb-36 sm:px-10 sm:pt-28 sm:pb-44"
     >
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2
-            id="heading-kontak"
-            className="text-xs font-bold tracking-widest text-[var(--text-primary)] uppercase"
-          >
-            Kontak
-          </h2>
+      {/* Animated bottom-horizon Holo Glass Caustic ribbon wave matching #home's exact pattern & liquid shader */}
+      <HoloCausticBackground
+        ref={contactBgRef}
+        variant="contact"
+        isDark={isDark}
+        mood={mood}
+        reducedMotion={reducedMotion}
+        isActive={isBgActive}
+      />
+
+      {/* Airy constellation of 3D Liquid Glass & Chrome studio elements flanking the open center */}
+      <div
+        aria-hidden="true"
+        data-testid="contact-stickers-stage"
+        className="pointer-events-none absolute inset-0 mx-auto max-w-[1340px]"
+      >
+        {CONTACT_STICKERS.map((sticker) => (
           <span
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 font-mono-code text-[11px] font-semibold"
-            style={{
-              backgroundColor: 'var(--status-active-bg)',
-              color: 'var(--status-active-text)',
-              borderColor: 'var(--status-active-border)',
-            }}
+            key={sticker.id}
+            data-sticker-id={sticker.id}
+            style={{ '--sticker-rot': sticker.rot }}
+            className={`contact-sticker-wrap pointer-events-auto absolute select-none ${sticker.posClass} ${sticker.sizeClass}`}
           >
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: 'var(--status-active-dot)' }}
+            <img
+              src={sticker.src}
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              className="contact-sticker-img block h-auto w-full object-contain"
             />
-            Terbuka untuk Kolaborasi
           </span>
-        </div>
-
-        {/* Quick Direct Channel & Availability Strip */}
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          <div className="crystal-card flex items-center justify-between gap-3 rounded-2xl p-4">
-            <div className="min-w-0">
-              <p className="font-mono-code text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-                Surel Langsung
-              </p>
-              <a
-                href={`mailto:${email}`}
-                className="highlight-link font-mono-code mt-1 block truncate text-xs sm:text-[13px]"
-              >
-                {email}
-              </a>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleCopy(email, 'email')}
-              aria-live="polite"
-              className="btn-crystal-glass inline-flex min-h-[44px] shrink-0 items-center rounded-xl px-3.5 text-xs font-semibold"
-            >
-              {copiedState === 'email' ? 'Tersalin ✓' : 'Salin'}
-            </button>
-          </div>
-
-          <div className="crystal-card rounded-2xl p-4">
-            <p className="font-mono-code text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-              Fokus Proyek &amp; Lokasi
-            </p>
-            <p className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-[13px]">
-              Yogyakarta, Indonesia · WIB (UTC+7)
-            </p>
-            <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-              Full-Stack Laravel/React, GIS, CBT &amp; Aset Digital
-            </p>
-          </div>
-        </div>
-
-        <form
-          onSubmit={handleContactSubmit}
-          noValidate
-          className="crystal-card rounded-2xl p-5 sm:p-6"
-        >
-          <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-            Tertarik berkolaborasi atau mendiskusikan pengembangan aplikasi web? Tuliskan detail singkat proyek di bawah untuk langsung menyiapkan draf surel.
-          </p>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="contact-name"
-                className="font-mono-code block text-[11px] font-semibold text-[var(--text-secondary)] uppercase"
-              >
-                Nama (Wajib)
-              </label>
-              <input
-                id="contact-name"
-                type="text"
-                required
-                aria-invalid={Boolean(fieldErrors.name)}
-                aria-describedby={fieldErrors.name ? 'error-contact-name' : undefined}
-                value={guestName}
-                onChange={(e) => {
-                  setGuestName(e.target.value);
-                  if (fieldErrors.name) {
-                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
-                  }
-                }}
-                placeholder="Nama Anda"
-                className={`mt-1.5 min-h-[44px] w-full rounded-xl border bg-[var(--bg-input)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ${
-                  fieldErrors.name
-                    ? 'border-[var(--status-error-border)]'
-                    : 'border-[var(--border-glass)]'
-                }`}
-              />
-              {fieldErrors.name ? (
-                <p
-                  id="error-contact-name"
-                  className="mt-1 text-xs font-medium"
-                  style={{ color: 'var(--status-error-text)' }}
-                >
-                  {fieldErrors.name}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="contact-email"
-                className="font-mono-code block text-[11px] font-semibold text-[var(--text-secondary)] uppercase"
-              >
-                Surel (Wajib)
-              </label>
-              <input
-                id="contact-email"
-                type="email"
-                required
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? 'error-contact-email' : undefined}
-                value={guestEmail}
-                onChange={(e) => {
-                  setGuestEmail(e.target.value);
-                  if (fieldErrors.email) {
-                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                  }
-                }}
-                placeholder="email@example.com"
-                className={`mt-1.5 min-h-[44px] w-full rounded-xl border bg-[var(--bg-input)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ${
-                  fieldErrors.email
-                    ? 'border-[var(--status-error-border)]'
-                    : 'border-[var(--border-glass)]'
-                }`}
-              />
-              {fieldErrors.email ? (
-                <p
-                  id="error-contact-email"
-                  className="mt-1 text-xs font-medium"
-                  style={{ color: 'var(--status-error-text)' }}
-                >
-                  {fieldErrors.email}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <label
-              htmlFor="contact-message"
-              className="font-mono-code block text-[11px] font-semibold text-[var(--text-secondary)] uppercase"
-            >
-              Pesan (Wajib)
-            </label>
-            <textarea
-              id="contact-message"
-              rows="5"
-              required
-              aria-invalid={Boolean(fieldErrors.message)}
-              aria-describedby={
-                fieldErrors.message ? 'error-contact-message' : undefined
-              }
-              value={guestMessage}
-              onChange={(e) => {
-                setGuestMessage(e.target.value);
-                if (fieldErrors.message) {
-                  setFieldErrors((prev) => ({ ...prev, message: undefined }));
-                }
-              }}
-              placeholder="Tuliskan rencana proyek, kebutuhan sistem, atau pesan Anda..."
-              className={`mt-1.5 w-full rounded-xl border bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ${
-                fieldErrors.message
-                  ? 'border-[var(--status-error-border)]'
-                  : 'border-[var(--border-glass)]'
-              }`}
-            />
-            {fieldErrors.message ? (
-              <p
-                id="error-contact-message"
-                className="mt-1 text-xs font-medium"
-                style={{ color: 'var(--status-error-text)' }}
-              >
-                {fieldErrors.message}
-              </p>
-            ) : null}
-          </div>
-
-          {formStatus.type !== 'idle' ? (
-            <div
-              role="alert"
-              className="mt-3.5 rounded-xl border p-3 text-xs font-medium"
-              style={
-                formStatus.type === 'error'
-                  ? {
-                      borderColor: 'var(--status-error-border)',
-                      backgroundColor: 'var(--status-error-bg)',
-                      color: 'var(--status-error-text)',
-                    }
-                  : formStatus.type === 'success'
-                    ? {
-                        borderColor: 'var(--status-active-border)',
-                        backgroundColor: 'var(--status-active-bg)',
-                        color: 'var(--status-active-text)',
-                      }
-                    : {
-                        borderColor: 'var(--border-glass-strong)',
-                        backgroundColor: 'var(--bg-surface)',
-                        color: 'var(--text-primary)',
-                      }
-              }
-            >
-              <p>{formStatus.message}</p>
-              {formStatus.type === 'success' && draftMailto ? (
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  <a
-                    href={draftMailto}
-                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#065f46] px-3.5 text-xs font-semibold text-white transition hover:opacity-90"
-                  >
-                    Buka Aplikasi Surel ↗
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(draftPlainText, 'draft')}
-                    className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--status-active-border)] bg-[var(--bg-card)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--text-primary)]"
-                  >
-                    {copiedState === 'draft'
-                      ? 'Isi Pesan Tersalin ✓'
-                      : 'Salin Isi Pesan'}
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="submit"
-              disabled={formStatus.type === 'loading'}
-              className="btn-crystal-primary min-h-[44px] rounded-full px-6 py-2 text-xs font-semibold disabled:opacity-50"
-            >
-              {formStatus.type === 'loading'
-                ? 'Menyiapkan...'
-                : 'Siapkan & Kirim Pesan'}
-            </button>
-
-            <span className="font-ui text-[11px] text-[var(--text-muted)]">
-              React · Tailwind CSS · Three.js · Helvetica / Inter / Mulish
-            </span>
-          </div>
-        </form>
+        ))}
       </div>
 
-      {/* Bottom Selengkapnya Trigger aligned with Left Sidebar bottom row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-4">
-        <span className="font-mono-code text-xs text-[var(--text-muted)]">
-          Ruang lingkup kerja, jejaring sosial &amp; kanal toko digital
-        </span>
-        <button
-          type="button"
-          data-testid="more-kontak-btn"
-          onClick={onOpenDetail}
-          className="btn-crystal-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
+      {/* Centered Editorial Core: "Let's Build Something" + short intro + direct pill actions */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[820px] flex-col items-center text-center">
+        <h2
+          id="heading-kontak"
+          className="m-0 text-[clamp(2.4rem,5.9vw,5.25rem)] leading-[1.02] font-bold tracking-[-0.04em]"
         >
-          <span>Selengkapnya</span>
-          <span aria-hidden="true">→</span>
-        </button>
+          <span className="contact-headline-first">Let&apos;s Build</span>{' '}
+          <span className="contact-headline-second">Something</span>
+        </h2>
+
+        <p className="mt-6 max-w-[560px] text-balance text-[15px] leading-[1.7] font-normal text-[var(--text-secondary)] sm:text-[16px]">
+          Terbuka untuk proyek pengembangan web, kolaborasi sistem informasi
+          berbasis Laravel &amp; React, serta peluang kerja Full-Stack
+          Developer.
+        </p>
+
+        <nav
+          aria-label="Aksi kontak langsung"
+          data-testid="contact-action-bar"
+          className="mt-9 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+        >
+          <a
+            href={`mailto:${email}`}
+            data-testid="contact-email-pill"
+            className="contact-card-btn contact-card-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full px-6 text-[13px] font-semibold"
+          >
+            {email}
+          </a>
+
+          <button
+            type="button"
+            data-testid="contact-copy-email-btn"
+            onClick={handleCopyEmail}
+            aria-live="polite"
+            className="contact-card-btn contact-card-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-[13px] font-semibold"
+          >
+            {copiedEmail ? 'Tersalin ✓' : 'Salin Surel'}
+          </button>
+
+          {contactSocials.map((soc) => (
+            <a
+              key={soc.id}
+              href={soc.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="contact-card-btn contact-card-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-[13px] font-semibold"
+            >
+              {soc.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </section>
   );

@@ -24,6 +24,7 @@ const FRAGMENT_SHADER = `
   uniform vec2 uResolution;
   uniform float uTexAspect;
   uniform vec3 uMoodTint;
+  uniform float uVariant;
 
   varying vec2 vUv;
 
@@ -46,20 +47,84 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    vec2 baseUv = coverUv(vUv, uResolution, uTexAspect);
+    vec2 baseUv;
+    float timeScale;
+    float waveAmp;
 
+    if (uVariant > 0.5) {
+      // Contact variant: true 90-degree bottom-to-top adaptation of #home's Holo Glass Caustic.
+      // Preserves the exact organic, boundary-free caustic-to-sky dissolve of #home,
+      // flowing naturally from dense caustics at the bottom into pure calm sky above.
+      float t = uTime * 0.19;
+
+      // Map screen bottom->top (vUv.y: 0->1) onto #home's natural caustic->sky axis (texU: 0->1)
+      // with safe +0.04 inset so liquid refraction never hits the bottom texture clamp edge.
+      vec2 baseContactUv = vec2(
+        clamp(0.04 + vUv.y * 1.22 + (1.0 - uScroll) * 0.024, 0.02, 0.992),
+        clamp(0.96 - vUv.x * 0.92, 0.02, 0.98)
+      );
+
+      // Identical slow liquid-glass refraction & pointer lens physics as #home
+      float wave1 = sin(baseContactUv.x * 5.2 + t * 1.15 + cos(baseContactUv.y * 4.1 - t * 0.8));
+      float wave2 = cos(baseContactUv.y * 6.0 - t * 0.95 + sin(baseContactUv.x * 3.8 + t * 0.7));
+      float wave3 = sin((baseContactUv.x + baseContactUv.y) * 4.6 - t * 0.65);
+
+      vec2 liquidOffset = vec2(
+        (wave1 * 0.65 + wave3 * 0.35) * 0.0085,
+        (wave2 * 0.65 - wave3 * 0.35) * 0.0085
+      ) * uIntroMix;
+
+      vec2 toPointer = vUv - uPointer;
+      float dist = length(toPointer);
+      float lens = exp(-dist * 3.4) * 0.01 * uIntroMix;
+      vec2 pointerOffset = normalize(toPointer + vec2(0.0001)) * lens;
+      // Rotate pointer push into rotated texture axes so cursor lens pushes naturally on screen
+      vec2 rotPointerOffset = vec2(pointerOffset.y, -pointerOffset.x);
+
+      vec2 refractedUv = baseContactUv + liquidOffset + rotPointerOffset;
+      vec2 disp = liquidOffset * 0.28 + rotPointerOffset * 0.30;
+
+      float r = sampleMixed(refractedUv + disp).r;
+      float g = sampleMixed(refractedUv).g;
+      float b = sampleMixed(refractedUv - disp).b;
+      vec3 col = vec3(r, g, b);
+
+      float shimmer = 0.5 + 0.5 * sin(wave1 * 1.6 + wave2 * 1.4 + t);
+      float ridge = smoothstep(0.55, 0.95, max(col.r, max(col.g, col.b)));
+      col += uMoodTint * ridge * shimmer * mix(0.03, 0.07, uDarkMix) * uIntroMix;
+      col = mix(col, col * (0.95 + uMoodTint * 0.10), 0.24 * uIntroMix);
+
+      // Soft, organic bottom-to-top melt into exact theme canvas (#f2f4fe Light / #0d1522 Dark)
+      // with zero sharp boundary line so #contact flows seamlessly down from #product
+      vec3 canvasBase = mix(
+        vec3(0.949, 0.957, 0.996),
+        vec3(0.051, 0.082, 0.133),
+        uDarkMix
+      );
+      float organicWave = 0.035 * sin(vUv.x * 3.4 - 0.6 + t * 0.45 * uIntroMix)
+        + 0.02 * cos(vUv.x * 5.8 + 0.8 - t * 0.32 * uIntroMix);
+      float upperMelt = smoothstep(0.22 + organicWave, 0.72 + organicWave, vUv.y);
+      col = mix(col, canvasBase, upperMelt * mix(0.94, 0.96, uDarkMix));
+
+      gl_FragColor = vec4(col, 1.0);
+      return;
+    }
+
+    baseUv = coverUv(vUv, uResolution, uTexAspect);
     // Match fallback img scale-[1.087] (1 / 0.92) identically at scroll = 0
     baseUv = (baseUv - 0.5) * 0.92 + 0.5;
     baseUv.y += uScroll * 0.038;
+    timeScale = 0.19;
+    waveAmp = 0.0085;
 
-    float t = uTime * 0.19;
+    float t = uTime * timeScale;
     float wave1 = sin(baseUv.x * 5.2 + t * 1.15 + cos(baseUv.y * 4.1 - t * 0.8));
     float wave2 = cos(baseUv.y * 6.0 - t * 0.95 + sin(baseUv.x * 3.8 + t * 0.7));
     float wave3 = sin((baseUv.x + baseUv.y) * 4.6 - t * 0.65);
 
     vec2 liquidOffset = vec2(
-      (wave1 * 0.65 + wave3 * 0.35) * 0.0085,
-      (wave2 * 0.65 - wave3 * 0.35) * 0.0085
+      (wave1 * 0.65 + wave3 * 0.35) * waveAmp,
+      (wave2 * 0.65 - wave3 * 0.35) * waveAmp
     ) * uIntroMix;
 
     vec2 toPointer = vUv - uPointer;
@@ -86,14 +151,24 @@ const FRAGMENT_SHADER = `
 `;
 
 const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
-  { isDark = false, mood, reducedMotion = false, isActive = true, onReady },
+  {
+    isDark = false,
+    mood,
+    reducedMotion = false,
+    isActive = true,
+    variant = 'home',
+    onReady,
+  },
   ref
 ) {
+  const isContactVariant = variant === 'contact';
   const containerRef = useRef(null);
+  const rootRef = useRef(null);
   const darkTargetRef = useRef(isDark ? 1 : 0);
   const moodHexRef = useRef(mood?.accentHex || '#35558a');
   const reducedRef = useRef(reducedMotion);
   const isActiveRef = useRef(isActive);
+  const isVisibleRef = useRef(true);
   const onReadyRef = useRef(onReady);
   const renderImmediateRef = useRef(null);
   const [webglActive, setWebglActive] = useState(false);
@@ -147,8 +222,8 @@ const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
     }
 
     const getSize = () => ({
-      w: Math.max(1, window.innerWidth),
-      h: Math.max(1, window.innerHeight),
+      w: Math.max(1, container.clientWidth || window.innerWidth),
+      h: Math.max(1, container.clientHeight || window.innerHeight),
     });
 
     const { w, h } = getSize();
@@ -184,6 +259,7 @@ const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
       uResolution: { value: new THREE.Vector2(w, h) },
       uTexAspect: { value: 16 / 9 },
       uMoodTint: { value: currentMoodColor },
+      uVariant: { value: isContactVariant ? 1.0 : 0.0 },
     };
 
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -275,6 +351,16 @@ const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
     handleScroll();
     uniforms.uScroll.value = targetScroll;
 
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    if (rootRef.current) {
+      io.observe(rootRef.current);
+    }
+
     const animate = (now) => {
       rafId = window.requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -282,8 +368,8 @@ const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
 
       if (!activeReadyFired) return;
 
-      // Avoid competing with the Splash Screen's 3D mascot WebGL context while covered
-      if (!isActiveRef.current) return;
+      // Pause WebGL completely while covered by Welcome Curtain or scrolled past #home
+      if (!isActiveRef.current || !isVisibleRef.current) return;
 
       let needsRender = false;
 
@@ -335,6 +421,7 @@ const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
 
     return () => {
       renderImmediateRef.current = null;
+      io.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
@@ -352,49 +439,81 @@ const HoloCausticBackground = React.forwardRef(function HoloCausticBackground(
 
   return (
     <div
+      ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      data-testid="holo-caustic-wrapper"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Preloaded static frames match shader frame-0 (1 / 0.92 = 1.087) identically for zero-blink handoff */}
-      <img
-        src="/assets/holo-caustic-light.webp"
-        alt=""
-        width="1600"
-        height="900"
-        fetchpriority="high"
-        decoding="async"
-        className={`absolute inset-0 h-full w-full scale-[1.087] object-cover ${
-          isDark ? 'opacity-0' : 'opacity-100'
-        }`}
-      />
-      <img
-        src="/assets/holo-caustic-dark.webp"
-        alt=""
-        width="1600"
-        height="900"
-        decoding="async"
-        className={`absolute inset-0 h-full w-full scale-[1.087] object-cover ${
-          isDark ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {/* Preloaded static frames for #home; #contact uses pure solid canvas fallback until WebGL frame-0 renders cleanly */}
+      {!isContactVariant ? (
+        <>
+          <img
+            src="/assets/holo-caustic-light.webp"
+            alt=""
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
+            className={`absolute inset-0 h-full w-full scale-[1.087] object-cover ${
+              isDark ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+          <img
+            src="/assets/holo-caustic-dark.webp"
+            alt=""
+            width="1600"
+            height="900"
+            decoding="async"
+            className={`absolute inset-0 h-full w-full scale-[1.087] object-cover ${
+              isDark ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </>
+      ) : null}
 
       <div
         ref={containerRef}
-        data-testid="holo-caustic-canvas"
+        data-testid={
+          isContactVariant ? 'holo-caustic-contact-canvas' : 'holo-caustic-canvas'
+        }
         className={`absolute inset-0 ${
           webglActive ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {/* Asymmetric Readability Veil tuned to exact sampled Holo Glass Caustic base */}
+      {/* Readability Veil + Seamless Edge Feather (horizontal on #home, vertical bottom-to-top on #contact) */}
       <div
         className="absolute inset-0"
         style={{
-          background: isDark
-            ? 'linear-gradient(100deg, rgba(13,21,34,0.32) 0%, rgba(13,21,34,0.44) 45%, rgba(13,21,34,0.68) 100%)'
-            : 'linear-gradient(100deg, rgba(242,244,254,0.38) 0%, rgba(242,244,254,0.48) 45%, rgba(242,244,254,0.74) 100%)',
+          background: isContactVariant
+            ? isDark
+              ? 'linear-gradient(0deg, rgba(13,21,34,0.12) 0%, rgba(13,21,34,0.34) 44%, rgba(13,21,34,0.68) 100%)'
+              : 'linear-gradient(0deg, rgba(242,244,254,0.14) 0%, rgba(242,244,254,0.38) 44%, rgba(242,244,254,0.72) 100%)'
+            : isDark
+              ? 'linear-gradient(100deg, rgba(13,21,34,0.32) 0%, rgba(13,21,34,0.44) 45%, rgba(13,21,34,0.68) 100%)'
+              : 'linear-gradient(100deg, rgba(242,244,254,0.38) 0%, rgba(242,244,254,0.48) 45%, rgba(242,244,254,0.74) 100%)',
         }}
       />
+
+      {isContactVariant ? (
+        <div
+          className="absolute inset-x-0 top-0 h-36 sm:h-44"
+          style={{
+            background: isDark
+              ? 'linear-gradient(to bottom, #0d1522 0%, rgba(13,21,34,0) 100%)'
+              : 'linear-gradient(to bottom, #f2f4fe 0%, rgba(242,244,254,0) 100%)',
+          }}
+        />
+      ) : (
+        <div
+          className="absolute inset-x-0 bottom-0 h-28 sm:h-36"
+          style={{
+            background: isDark
+              ? 'linear-gradient(to bottom, rgba(13,21,34,0) 0%, #0d1522 100%)'
+              : 'linear-gradient(to bottom, rgba(242,244,254,0) 0%, #f2f4fe 100%)',
+          }}
+        />
+      )}
     </div>
   );
 });

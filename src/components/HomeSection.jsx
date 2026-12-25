@@ -1,18 +1,24 @@
 import React, { useRef } from 'react';
+import HoloCausticBackground from './HoloCausticBackground';
 import RoamingMascot3D from './RoamingMascot3D';
 
 /**
  * Full-viewport #home Hero section:
- * - Monumental Inter display wordmark "AGUSTIAN ARIFIN" mathematically centered
- *   horizontally and vertically with zero clutter pushing it off center
+ * - Scoped Three.js Holo Glass Caustic background (height = #home only, melts smoothly into solid #about)
+ * - Monumental Oswald wordmark "AGUSTIAN ARIFIN" mathematically centered
  * - Playful 3D Wispy Silk mascot hopping randomly around the stage
  */
 export default function HomeSection({
   theme = 'light',
+  mood,
+  holoBgRef,
+  isBgActive = true,
   isMascotActive = true,
   reducedMotion = false,
+  onBgReady,
 }) {
   const stageRef = useRef(null);
+  const isDark = theme === 'dark';
 
   return (
     <section
@@ -22,6 +28,15 @@ export default function HomeSection({
       aria-labelledby="heading-home"
       className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden px-6"
     >
+      <HoloCausticBackground
+        ref={holoBgRef}
+        isDark={isDark}
+        mood={mood}
+        reducedMotion={reducedMotion}
+        isActive={isBgActive}
+        onReady={onBgReady}
+      />
+
       <h1
         id="heading-home"
         data-testid="home-hero-name"

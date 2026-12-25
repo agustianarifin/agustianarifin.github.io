@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 const MORPH_SELECTOR =
-  'button:not(:disabled), a.nav-pill-item, a.btn-crystal-glass, a.btn-crystal-primary, a.welcome-open-btn, [role="tab"]';
+  'button:not(:disabled):not([data-no-bubble-morph="true"]), a.nav-pill-item, a.btn-crystal-glass, a.btn-crystal-primary, a.welcome-open-btn, a.contact-card-btn, a.footer-pill-btn, a.project-fan-btn, a.product-wall-chip-link, a.product-wall-chip-cta, [role="tab"]';
 const ENVELOP_SELECTOR = '[data-bubble-envelop="mascot"]';
 const INLINE_LINK_SELECTOR = 'a[href], summary, label[for]';
 const TEXT_INPUT_SELECTOR = 'input, textarea, [contenteditable="true"]';
@@ -25,6 +25,19 @@ function isPointerOverMascot(el, px, py, currentlyEnveloped) {
   return Math.hypot(localDx, localDy) < threshold;
 }
 
+function isPointerInsideStaticRoundedRect(el, px, py, baseR) {
+  if (!el || !el.isConnected) return false;
+  const rect = el.getBoundingClientRect();
+  if (px < rect.left || px > rect.right || py < rect.top || py > rect.bottom) {
+    return false;
+  }
+  const r = Math.min(baseR || 0, rect.width * 0.5, rect.height * 0.5);
+  if (r <= 1) return true;
+  const dx = Math.max(rect.left + r - px, px - (rect.right - r), 0);
+  const dy = Math.max(rect.top + r - py, py - (rect.bottom - r), 0);
+  return dx * dx + dy * dy <= r * r;
+}
+
 function parseBaseRadiusPx(el, height) {
   const raw = window.getComputedStyle(el).borderRadius || '12px';
   const firstToken = raw.split(' ')[0];
@@ -40,7 +53,92 @@ function sampleButtonColor(el) {
   const isPrimary = el.classList.contains('btn-crystal-primary');
   const isNavItem = el.classList.contains('nav-pill-item');
   const isNavActive = el.dataset.active === 'true';
+  const isTechTile = el.classList.contains('tech-icon-tile');
+  const isContactPrimary = el.classList.contains('contact-card-btn-primary');
+  const isContactSecondary = el.classList.contains('contact-card-btn-secondary');
+  const isFanBtnPrimary =
+    el.classList.contains('project-fan-btn-primary') ||
+    el.classList.contains('product-wall-chip-cta');
+  const isFanBtnSecondary =
+    el.classList.contains('project-fan-btn-secondary') ||
+    el.classList.contains('product-wall-chip-link');
+  const isFooterPill = el.classList.contains('footer-pill-btn');
   const isDarkTheme = document.documentElement.dataset.theme === 'dark';
+
+  if (isContactPrimary) {
+    return isDarkTheme
+      ? {
+          fill: 'rgba(238, 242, 252, 0.14)',
+          tint: 'rgba(124, 215, 237, 0.34)',
+          rim: '#eef2fc',
+          glow: 'rgba(124, 215, 237, 0.38)',
+        }
+      : {
+          fill: 'rgba(20, 33, 61, 0.16)',
+          tint: 'rgba(115, 162, 209, 0.38)',
+          rim: '#35558a',
+          glow: 'rgba(20, 33, 61, 0.34)',
+        };
+  }
+
+  if (isContactSecondary) {
+    return isDarkTheme
+      ? {
+          fill: 'rgba(238, 242, 252, 0.10)',
+          tint: 'rgba(169, 162, 222, 0.34)',
+          rim: '#97f0e7',
+          glow: 'rgba(124, 215, 237, 0.32)',
+        }
+      : {
+          fill: 'rgba(255, 255, 255, 0.22)',
+          tint: 'rgba(124, 215, 237, 0.34)',
+          rim: '#4a4d8f',
+          glow: 'rgba(74, 77, 143, 0.24)',
+        };
+  }
+
+  if (isFooterPill) {
+    return {
+      fill: 'rgba(255, 255, 255, 0.12)',
+      tint: 'rgba(124, 215, 237, 0.30)',
+      rim: '#7cd7ed',
+      glow: 'rgba(124, 215, 237, 0.34)',
+    };
+  }
+
+  if (isFanBtnPrimary) {
+    return {
+      fill: 'rgba(15, 34, 54, 0.16)',
+      tint: 'rgba(124, 215, 237, 0.34)',
+      rim: '#7cd7ed',
+      glow: 'rgba(22, 32, 51, 0.34)',
+    };
+  }
+
+  if (isFanBtnSecondary) {
+    return {
+      fill: 'rgba(255, 255, 255, 0.18)',
+      tint: 'rgba(115, 162, 209, 0.28)',
+      rim: '#35558a',
+      glow: 'rgba(22, 32, 51, 0.20)',
+    };
+  }
+
+  if (isTechTile) {
+    return isDarkTheme
+      ? {
+          fill: 'rgba(28, 44, 66, 0.12)',
+          tint: 'rgba(124, 215, 237, 0.22)',
+          rim: '#7cd7ed',
+          glow: 'rgba(124, 215, 237, 0.28)',
+        }
+      : {
+          fill: 'rgba(255, 255, 255, 0.10)',
+          tint: 'rgba(115, 162, 209, 0.22)',
+          rim: '#73a2d1',
+          glow: 'rgba(115, 162, 209, 0.26)',
+        };
+  }
 
   if (isNavItem) {
     if (isNavActive) {
@@ -122,35 +220,59 @@ function computeWaveBorderRadius(w, h, baseR, elapsed, ampScale, mode) {
   if (mode === 'captured') {
     const isPill = baseR >= h * 0.44;
     if (isPill) {
-      // Pill button: stays unmistakably pill-shaped with gentle ±3px liquid breathing
+      // Circular/square pill button (e.g. 44x44 social icons): organic 4-axis bubble wave
+      if (w <= h * 1.18) {
+        const amp = 0.115 * ampScale;
+        const topSplit = 0.5 + Math.sin(elapsed * 2.5) * amp;
+        const botSplit = 0.5 + Math.cos(elapsed * 2.2 + 1.4) * amp;
+        const leftSplit = 0.5 + Math.cos(elapsed * 2.7 + 0.8) * amp;
+        const rightSplit = 0.5 + Math.sin(elapsed * 2.3 + 2.1) * amp;
+
+        const tlX = w * topSplit;
+        const trX = w * (1 - topSplit);
+        const brX = w * (1 - botSplit);
+        const blX = w * botSplit;
+        const tlY = h * leftSplit;
+        const trY = h * rightSplit;
+        const brY = h * (1 - rightSplit);
+        const blY = h * (1 - leftSplit);
+
+        return `${tlX.toFixed(2)}px ${trX.toFixed(2)}px ${brX.toFixed(2)}px ${blX.toFixed(2)}px / ${tlY.toFixed(2)}px ${trY.toFixed(2)}px ${brY.toFixed(2)}px ${blY.toFixed(2)}px`;
+      }
+
+      // Horizontal pill button: clearly visible organic liquid ripple while staying unmistakably pill-shaped
       const halfH = h * 0.5;
-      const vAmp = 0.045 * ampScale; // ~±2px around halfH
-      const leftSplit = 0.5 + Math.cos(elapsed * 2.5 + 0.7) * vAmp;
-      const rightSplit = 0.5 + Math.sin(elapsed * 2.2 + 2.1) * vAmp;
+      const vAmp = 0.125 * ampScale; // ~±5.5px around halfH on 44px pills (sums cleanly to h)
+      const leftSplit = 0.5 + Math.cos(elapsed * 2.7 + 0.7) * vAmp;
+      const rightSplit = 0.5 + Math.sin(elapsed * 2.4 + 2.1) * vAmp;
       const tlY = h * leftSplit;
       const blY = h * (1 - leftSplit);
       const trY = h * rightSplit;
       const brY = h * (1 - rightSplit);
 
-      const hSpan = 3.2 * ampScale;
-      const tlX = halfH + 1.5 + Math.sin(elapsed * 2.3 + 0.0) * hSpan;
-      const trX = halfH + 1.5 + Math.cos(elapsed * 2.1 + 1.2) * hSpan;
-      const brX = halfH + 1.5 + Math.sin(elapsed * 2.4 + 2.5) * hSpan;
-      const blX = halfH + 1.5 + Math.cos(elapsed * 2.6 + 3.6) * hSpan;
+      const hSpan = Math.min(7.2, Math.max(3.6, (w - h) * 0.16)) * ampScale;
+      const maxX = w * 0.44;
+      const minX = Math.max(11, halfH - hSpan);
+      const clampX = (val) => Math.max(minX, Math.min(maxX, val));
+
+      const tlX = clampX(halfH + 1.5 + Math.sin(elapsed * 2.5 + 0.0) * hSpan);
+      const trX = clampX(halfH + 1.5 + Math.cos(elapsed * 2.2 + 1.3) * hSpan);
+      const brX = clampX(halfH + 1.5 + Math.sin(elapsed * 2.6 + 2.5) * hSpan);
+      const blX = clampX(halfH + 1.5 + Math.cos(elapsed * 2.8 + 3.7) * hSpan);
 
       return `${tlX.toFixed(2)}px ${trX.toFixed(2)}px ${brX.toFixed(2)}px ${blX.toFixed(2)}px / ${tlY.toFixed(2)}px ${trY.toFixed(2)}px ${brY.toFixed(2)}px ${blY.toFixed(2)}px`;
     }
 
-    // Rounded-xl / square button: preserves rounded corners with gentle ±2.4px liquid ripple
-    const cSpan = Math.min(2.6, baseR * 0.22) * ampScale;
-    const tlX = Math.max(4, baseR + Math.sin(elapsed * 2.4 + 0.0) * cSpan);
-    const trX = Math.max(4, baseR + Math.cos(elapsed * 2.2 + 1.1) * cSpan);
-    const brX = Math.max(4, baseR + Math.sin(elapsed * 2.5 + 2.3) * cSpan);
-    const blX = Math.max(4, baseR + Math.cos(elapsed * 2.7 + 3.5) * cSpan);
-    const tlY = Math.max(4, baseR + Math.cos(elapsed * 2.6 + 0.8) * cSpan);
-    const trY = Math.max(4, baseR + Math.sin(elapsed * 2.3 + 1.9) * cSpan);
-    const brY = Math.max(4, baseR + Math.cos(elapsed * 2.4 + 3.0) * cSpan);
-    const blY = Math.max(4, baseR + Math.sin(elapsed * 2.1 + 4.2) * cSpan);
+    // Rounded-xl / rectangular button: preserves silhouette with clearly visible smooth liquid ripple
+    const cSpan = Math.min(4.6, baseR * 0.34) * ampScale;
+    const tlX = Math.max(4, baseR + Math.sin(elapsed * 2.5 + 0.0) * cSpan);
+    const trX = Math.max(4, baseR + Math.cos(elapsed * 2.3 + 1.1) * cSpan);
+    const brX = Math.max(4, baseR + Math.sin(elapsed * 2.6 + 2.3) * cSpan);
+    const blX = Math.max(4, baseR + Math.cos(elapsed * 2.8 + 3.5) * cSpan);
+    const tlY = Math.max(4, baseR + Math.cos(elapsed * 2.7 + 0.8) * cSpan);
+    const trY = Math.max(4, baseR + Math.sin(elapsed * 2.4 + 1.9) * cSpan);
+    const brY = Math.max(4, baseR + Math.cos(elapsed * 2.5 + 3.0) * cSpan);
+    const blY = Math.max(4, baseR + Math.sin(elapsed * 2.2 + 4.2) * cSpan);
 
     return `${tlX.toFixed(2)}px ${trX.toFixed(2)}px ${brX.toFixed(2)}px ${blX.toFixed(2)}px / ${tlY.toFixed(2)}px ${trY.toFixed(2)}px ${brY.toFixed(2)}px ${blY.toFixed(2)}px`;
   }
@@ -220,6 +342,11 @@ export default function SmoothCursor({
     let capturedEl = null;
     let envelopedEl = null;
     let capturedBaseR = 14;
+    let tileGlideGroup = null;
+    let tileGlideUntil = 0;
+    let tileGlideTimer = 0;
+    let tileGlideSize = 46;
+    let tileGlideBaseR = 12;
     let isInlineHover = false;
     let isTextInput = false;
     let isPressed = false;
@@ -248,17 +375,30 @@ export default function SmoothCursor({
     const syncCursorAttrs = () => {
       if (!ringRef.current) return;
       const isCaptured = Boolean(capturedEl);
+      const isGliding = !isCaptured && tileGlideUntil > performance.now();
       const isEnveloped = Boolean(envelopedEl);
-      ringRef.current.dataset.morph = isCaptured ? 'true' : 'false';
+      ringRef.current.dataset.morph = isCaptured || isGliding ? 'true' : 'false';
       ringRef.current.dataset.envelop = isEnveloped ? 'mascot' : 'false';
       ringRef.current.dataset.hover =
-        isCaptured || isEnveloped || isInlineHover ? 'true' : 'false';
+        isCaptured || isGliding || isEnveloped || isInlineHover ? 'true' : 'false';
+    };
+
+    const clearTileGlide = () => {
+      if (tileGlideTimer) {
+        window.clearTimeout(tileGlideTimer);
+        tileGlideTimer = 0;
+      }
+      tileGlideGroup = null;
+      tileGlideUntil = 0;
     };
 
     const captureButton = (nextEl) => {
       if (capturedEl === nextEl) return;
       releaseCapturedButton();
-      if (nextEl) releaseEnvelopedTarget();
+      if (nextEl) {
+        releaseEnvelopedTarget();
+        clearTileGlide();
+      }
       capturedEl = nextEl;
 
       if (capturedEl && ringRef.current) {
@@ -317,6 +457,7 @@ export default function SmoothCursor({
       isTextInput = Boolean(el?.closest(TEXT_INPUT_SELECTOR));
 
       if (isTextInput) {
+        clearTileGlide();
         captureButton(null);
         setEnvelopedTarget(null);
         isInlineHover = false;
@@ -329,29 +470,70 @@ export default function SmoothCursor({
             captureButton(candidate);
             isInlineHover = false;
           } else {
+            clearTileGlide();
             captureButton(null);
             setEnvelopedTarget(null);
             isInlineHover = true;
           }
+        } else if (
+          capturedEl &&
+          isPointerInsideStaticRoundedRect(
+            capturedEl,
+            pointer.x,
+            pointer.y,
+            capturedBaseR
+          )
+        ) {
+          // Stay locked on capturedEl if pointer sits inside its static rounded corner
+          isInlineHover = false;
         } else {
-          captureButton(null);
-          const mascotCandidate =
-            el?.closest(ENVELOP_SELECTOR) ||
-            (envelopedEl && envelopedEl.isConnected ? envelopedEl : null);
-          if (
-            mascotCandidate &&
-            isPointerOverMascot(
-              mascotCandidate,
-              pointer.x,
-              pointer.y,
-              Boolean(envelopedEl)
-            )
-          ) {
-            setEnvelopedTarget(mascotCandidate);
+          const prevTileGroup =
+            capturedEl?.classList.contains('tech-icon-tile')
+              ? capturedEl.closest('.tech-tile-group')
+              : tileGlideGroup;
+          const hoverTileGroup = el?.closest('.tech-tile-group') || null;
+
+          if (prevTileGroup && hoverTileGroup === prevTileGroup) {
+            // Keep smooth morph shell across the 8px gap between adjacent tech tiles
+            if (capturedEl) {
+              const prevRect = capturedEl.getBoundingClientRect();
+              tileGlideSize = Math.max(prevRect.width, prevRect.height) + CAPTURE_PADDING;
+              tileGlideBaseR = capturedBaseR;
+            }
+            tileGlideGroup = prevTileGroup;
+            tileGlideUntil = performance.now() + 95;
+            if (tileGlideTimer) window.clearTimeout(tileGlideTimer);
+            tileGlideTimer = window.setTimeout(() => {
+              tileGlideTimer = 0;
+              if (!capturedEl && tileGlideGroup) {
+                clearTileGlide();
+                syncCursorAttrs();
+              }
+            }, 95);
+            releaseCapturedButton();
+            setEnvelopedTarget(null);
             isInlineHover = false;
           } else {
-            setEnvelopedTarget(null);
-            isInlineHover = Boolean(el?.closest(INLINE_LINK_SELECTOR));
+            clearTileGlide();
+            captureButton(null);
+            const mascotCandidate =
+              el?.closest(ENVELOP_SELECTOR) ||
+              (envelopedEl && envelopedEl.isConnected ? envelopedEl : null);
+            if (
+              mascotCandidate &&
+              isPointerOverMascot(
+                mascotCandidate,
+                pointer.x,
+                pointer.y,
+                Boolean(envelopedEl)
+              )
+            ) {
+              setEnvelopedTarget(mascotCandidate);
+              isInlineHover = false;
+            } else {
+              setEnvelopedTarget(null);
+              isInlineHover = Boolean(el?.closest(INLINE_LINK_SELECTOR));
+            }
           }
         }
       }
@@ -362,6 +544,7 @@ export default function SmoothCursor({
     const handlePointerDown = (event) => {
       if (event.pointerType === 'touch') {
         visible = false;
+        clearTileGlide();
         captureButton(null);
         setEnvelopedTarget(null);
         isKeyboardMode = false;
@@ -407,6 +590,7 @@ export default function SmoothCursor({
       if (!lastKeyWasNav && !isFocusVisible) return;
 
       isKeyboardMode = true;
+      clearTileGlide();
       setEnvelopedTarget(null);
 
       if (target.closest(TEXT_INPUT_SELECTOR)) {
@@ -474,6 +658,7 @@ export default function SmoothCursor({
     const handlePointerLeave = () => {
       if (isKeyboardMode) return;
       visible = false;
+      clearTileGlide();
       captureButton(null);
       setEnvelopedTarget(null);
       isInlineHover = false;
@@ -498,8 +683,15 @@ export default function SmoothCursor({
 
       if (capturedEl && !capturedEl.isConnected) {
         capturedEl = null;
+        clearTileGlide();
         syncCursorAttrs();
       }
+
+      if (tileGlideUntil > 0 && now >= tileGlideUntil) {
+        clearTileGlide();
+        syncCursorAttrs();
+      }
+      const isTileGliding = !capturedEl && tileGlideUntil > now;
 
       if (
         envelopedEl &&
@@ -524,7 +716,7 @@ export default function SmoothCursor({
       let targetH = isInlineHover ? 48 : DEFAULT_BUBBLE_SIZE;
       let targetBaseR = targetH * 0.5;
       let targetRingScale = isPressed ? 0.92 : 1.0;
-      const targetCaptureMix = capturedEl ? 1 : 0;
+      const targetCaptureMix = capturedEl || isTileGliding ? 1 : 0;
 
       if (capturedEl) {
         const rect = capturedEl.getBoundingClientRect();
@@ -559,6 +751,14 @@ export default function SmoothCursor({
           : ((pointer.y - rect.top) / Math.max(1, rect.height)) * 100;
         capturedEl.style.setProperty('--bubble-lx', `${lx.toFixed(1)}%`);
         capturedEl.style.setProperty('--bubble-ly', `${ly.toFixed(1)}%`);
+      } else if (isTileGliding) {
+        // Glide smoothly between adjacent tech tiles at steady tile proportions without morph-collapse flash
+        targetX = pointer.x;
+        targetY = pointer.y;
+        targetW = tileGlideSize;
+        targetH = tileGlideSize;
+        targetBaseR = tileGlideBaseR;
+        targetRingScale = isPressed ? 0.97 : 1.0;
       } else if (envelopedEl) {
         // Inflate smoothly into a translucent iridescent soap bubble wrapping the 3D fluffy mascot
         const rect = envelopedEl.getBoundingClientRect();
@@ -610,7 +810,7 @@ export default function SmoothCursor({
         ringState.h - (DEFAULT_BUBBLE_SIZE + 8)
       );
       const dotMorphFade =
-        capturedEl || envelopedEl
+        capturedEl || isTileGliding || envelopedEl
           ? 0
           : Math.max(0, Math.min(1, 1 - morphExpansion / 26));
 
@@ -626,17 +826,18 @@ export default function SmoothCursor({
         const ringOpacity = !visible ? 0 : isTextInput ? 0.24 : 1;
         ringRef.current.style.opacity = String(ringOpacity);
 
-        const waveMode = capturedEl
-          ? 'captured'
-          : envelopedEl
-            ? 'envelop'
-            : 'free';
+        const waveMode =
+          capturedEl || isTileGliding
+            ? 'captured'
+            : envelopedEl
+              ? 'envelop'
+              : 'free';
         const outerWaveRadius = computeWaveBorderRadius(
           ringState.w,
           ringState.h,
-          ringState.baseR + (capturedEl ? CAPTURE_PADDING * 0.5 : 0),
+          ringState.baseR + (capturedEl || isTileGliding ? CAPTURE_PADDING * 0.5 : 0),
           elapsed,
-          capturedEl || envelopedEl ? 1.0 : 1.0 + speed * 0.35,
+          capturedEl || isTileGliding || envelopedEl ? 1.0 : 1.0 + speed * 0.35,
           waveMode
         );
 
@@ -653,6 +854,7 @@ export default function SmoothCursor({
     rafId = window.requestAnimationFrame(animate);
 
     return () => {
+      clearTileGlide();
       releaseCapturedButton();
       releaseEnvelopedTarget();
       root.classList.remove('has-smooth-cursor');

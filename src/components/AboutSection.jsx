@@ -1,57 +1,49 @@
-import React, { useEffect, useState } from 'react';
-import TechIcon from './TechIcon';
+import React from 'react';
 
-export default function AboutSection({ skillCategories, onOpenDetail }) {
-  const [selectedSkill, setSelectedSkill] = useState(null);
-  const [hoveredSkill, setHoveredSkill] = useState(null);
-
-  useEffect(() => {
-    if (!selectedSkill) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setSelectedSkill(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedSkill]);
-
-  const activeSkill = hoveredSkill || selectedSkill;
-  const totalSkills = (skillCategories || []).reduce(
-    (sum, g) => sum + g.items.length,
-    0
-  );
-
-  const handleToggleSkill = (item, category) => {
-    setSelectedSkill((prev) =>
-      prev?.id === item.id ? null : { ...item, category }
-    );
-  };
-
+/**
+ * #about: Clean Monumental Vertical Editorial Section:
+ * - Centered Oswald uppercase "ABOUT ME" gradient wordmark layered behind the approved 2D photo sticker
+ * - Warm Mulish editorial bio description directly below the sticker
+ * - Triple-dot "Biografi Lengkap" button opening the full biography + Keahlian & Teknologi detail view
+ */
+export default function AboutSection({ onOpenDetail }) {
   return (
     <section
       id="about"
       aria-labelledby="heading-tentang"
-      className="flex scroll-mt-24 flex-col justify-between gap-5 py-16 lg:py-24"
+      className="flex min-h-dvh flex-col justify-center py-20 sm:py-24"
     >
-      <div className="space-y-5">
-        <div
-          className="intro-step flex items-center justify-between gap-3"
-          style={{ '--intro-delay': '100ms' }}
-        >
+      <div className="relative mx-auto flex flex-col items-center">
+        {/* 1. Layered Stage: Monumental "ABOUT ME" Wordmark Behind the Photo Sticker */}
+        <div className="relative flex w-full flex-col items-center justify-center pt-1">
           <h2
             id="heading-tentang"
-            className="text-xs font-bold tracking-widest text-[var(--text-primary)] uppercase"
+            className="font-hero pointer-events-none absolute top-0 left-1/2 z-0 m-0 w-full -translate-x-1/2 text-center text-[clamp(4.4rem,17vw,12.25rem)] leading-[0.88] font-bold tracking-[-0.025em] whitespace-nowrap uppercase select-none"
           >
-            Tentang
+            <span className="about-me-gradient">About Me</span>
           </h2>
-          <span className="font-mono-code text-xs font-medium text-[var(--text-muted)]">
-            Profil &amp; {totalSkills} Teknologi
-          </span>
+
+          <figure
+            data-testid="about-photo-sticker"
+            className="relative z-10 mt-[clamp(2.2rem,5.4vw,4.35rem)]"
+          >
+            <img
+              src="/images/about-photo-sticker.webp"
+              alt="Stiker foto Agustian Arifin"
+              width="760"
+              height="633"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[760/633] h-auto w-[235px] select-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-rotate-1 sm:w-[295px] lg:w-[340px]"
+              style={{
+                filter: 'drop-shadow(0 18px 30px rgba(13, 21, 34, 0.24))',
+              }}
+            />
+          </figure>
         </div>
 
-        <div
-          className="intro-step space-y-3.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]"
-          style={{ '--intro-delay': '160ms' }}
-        >
+        {/* 2. Editorial Bio Description Directly Below the Sticker */}
+        <div className="mt-8 max-w-2xl space-y-4 text-center text-[15px] leading-[1.82] text-[var(--text-secondary)] sm:mt-10 sm:text-base">
           <p>
             Saya merancang dan membangun aplikasi web skala produksi dengan kombinasi{' '}
             <strong className="font-semibold text-[var(--text-primary)]">
@@ -64,154 +56,28 @@ export default function AboutSection({ skillCategories, onOpenDetail }) {
           </p>
         </div>
 
-        {/* Education & Academic Publication Strip */}
-        <dl
-          className="intro-step crystal-card grid gap-3 rounded-2xl p-4 sm:grid-cols-2 sm:gap-5 sm:p-5"
-          style={{ '--intro-delay': '240ms' }}
-        >
-          <div>
-            <dt className="font-mono-code text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-              Pendidikan
-            </dt>
-            <dd className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-sm">
-              Informatika, Universitas Ahmad Dahlan
-            </dd>
-            <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Rekayasa Perangkat Lunak &amp; Pengembangan Web
-            </dd>
-          </div>
-
-          <div className="border-t border-[var(--border-glass)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
-            <dt className="font-mono-code text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-              Publikasi Ilmiah
-            </dt>
-            <dd className="mt-1 text-xs font-bold text-[var(--text-primary)] sm:text-sm">
-              Co-Author · Jurnal Dinamisia Vol. 8 No. 5
-            </dd>
-            <dd className="mt-0.5 text-xs">
-              <a
-                href="https://doi.org/10.31849/dinamisia.v8i5.21395"
-                target="_blank"
-                rel="noreferrer noopener"
-                className="highlight-link font-mono-code text-[11px]"
-              >
-                DOI: 10.31849/dinamisia.v8i5.21395
-              </a>
-            </dd>
-          </div>
-        </dl>
-
-        {/* Full Grouped Tech Stack Icon Grid (all 28 icons visible cleanly) */}
-        <div
-          className="intro-step crystal-card rounded-2xl p-5"
-          style={{ '--intro-delay': '310ms' }}
-        >
-          <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[11px] font-bold tracking-widest text-[var(--text-primary)] uppercase">
-              Keahlian &amp; Teknologi
-            </h3>
-            <div aria-live="polite" className="text-xs">
-              {activeSkill ? (
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs text-[var(--text-primary)]">
-                  <span className="font-semibold">{activeSkill.name}</span>
-                  {activeSkill.detail ? (
-                    <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                      · {activeSkill.detail}
-                    </span>
-                  ) : null}
-                  {selectedSkill && !hoveredSkill ? (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSkill(null)}
-                      aria-label="Hapus pilihan teknologi"
-                      className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                    >
-                      ×
-                    </button>
-                  ) : null}
-                </div>
-              ) : (
-                <span className="text-[11px] text-[var(--text-muted)]">
-                  Arahkan atau ketuk ikon
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4">
-            {skillCategories.map((group) => (
-              <div
-                key={group.category}
-                className="border-t border-[var(--border-glass)] pt-3"
-              >
-                <h4 className="font-mono-code mb-2.5 text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                  {group.category}
-                </h4>
-                <ul className="flex flex-wrap gap-2">
-                  {group.items.map((item) => {
-                    const isSelected = selectedSkill?.id === item.id;
-                    return (
-                      <li key={item.id} className="relative">
-                        <button
-                          type="button"
-                          aria-label={`${item.name} (${item.detail})`}
-                          aria-pressed={isSelected}
-                          onClick={() =>
-                            handleToggleSkill(item, group.category)
-                          }
-                          onMouseEnter={() =>
-                            setHoveredSkill({ ...item, category: group.category })
-                          }
-                          onMouseLeave={() => setHoveredSkill(null)}
-                          onFocus={() =>
-                            setHoveredSkill({ ...item, category: group.category })
-                          }
-                          onBlur={() => setHoveredSkill(null)}
-                          className={`tech-icon-tile group/tech relative flex h-10 w-10 items-center justify-center rounded-xl border ${
-                            isSelected
-                              ? 'border-[var(--accent-primary)] bg-[var(--bg-tile-hover)] ring-2 ring-[var(--accent-primary)]'
-                              : 'border-[var(--tile-border)] bg-[var(--bg-tile)] hover:border-[var(--text-primary)] hover:bg-[var(--bg-tile-hover)]'
-                          }`}
-                        >
-                          <TechIcon
-                            name={item.icon}
-                            color={item.color}
-                            size={20}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-full left-1/2 z-40 mt-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[var(--tooltip-bg)] px-2 py-0.5 text-[10px] font-medium text-[var(--tooltip-text)] opacity-0 shadow-md transition-opacity duration-150 group-hover/tech:opacity-100 group-focus-visible/tech:opacity-100 sm:block"
-                          >
-                            {item.name}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
+        {/* 3. Triple-Dot Trigger to Full Biography + Keahlian & Teknologi Detail Page */}
+        <div className="mt-8">
+          <button
+            type="button"
+            data-testid="more-tentang-btn"
+            onClick={onOpenDetail}
+            className="btn-crystal-glass inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full px-5 text-xs font-semibold"
+          >
+            <span>Biografi Lengkap</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <circle cx="5" cy="12" r="1.85" />
+              <circle cx="12" cy="12" r="1.85" />
+              <circle cx="19" cy="12" r="1.85" />
+            </svg>
+          </button>
         </div>
-      </div>
-
-      {/* Bottom Selengkapnya Trigger aligned with Left Sidebar bottom action row */}
-      <div
-        className="intro-step flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-4"
-        style={{ '--intro-delay': '380ms' }}
-      >
-        <span className="font-mono-code text-xs text-[var(--text-muted)]">
-          Biografi lengkap, prinsip rekayasa &amp; daftar teknologi berlabel
-        </span>
-        <button
-          type="button"
-          data-testid="more-tentang-btn"
-          onClick={onOpenDetail}
-          className="btn-crystal-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
-        >
-          <span>Selengkapnya</span>
-          <span aria-hidden="true">→</span>
-        </button>
       </div>
     </section>
   );

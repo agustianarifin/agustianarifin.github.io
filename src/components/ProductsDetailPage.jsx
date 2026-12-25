@@ -87,7 +87,7 @@ export default function ProductsDetailPage({
 
           <div className="flex items-center gap-3">
             <span className="font-mono-code hidden text-xs font-semibold text-[var(--text-muted)] sm:inline">
-              04 · Katalog Produk ({products.length} Paket Behance)
+              03 · Katalog Produk ({products.length} Paket Behance)
             </span>
             <button
               type="button"

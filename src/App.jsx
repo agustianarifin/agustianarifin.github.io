@@ -2,13 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import AboutDetailPage from './components/AboutDetailPage';
 import AboutSection from './components/AboutSection';
-import ContactDetailPage from './components/ContactDetailPage';
 import ContactSection from './components/ContactSection';
-import ExperienceDetailPage from './components/ExperienceDetailPage';
-import ExperienceDrawer from './components/ExperienceDrawer';
-import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
-import HoloCausticBackground from './components/HoloCausticBackground';
 import HomeSection from './components/HomeSection';
 import Navbar from './components/Navbar';
 import ProductDrawer from './components/ProductDrawer';
@@ -23,7 +18,6 @@ import {
   BEHANCE_PRODUCTS,
   CURATOR_PROFILE,
   EXHIBITS,
-  EXPERIENCE_LIST,
   NAV_SECTIONS,
   PRODUCT_CATEGORIES,
   PRODUCT_STORE_LINKS,
@@ -79,6 +73,19 @@ const SECTION_MOODS_BY_THEME = {
   },
 };
 
+const WELCOME_ENTERED_KEY = 'portfolio-welcome-entered';
+
+function hasEnteredWelcome() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('welcome') === '1') return false;
+    return localStorage.getItem(WELCOME_ENTERED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function getInitialTheme() {
   if (typeof document !== 'undefined') {
     const attr = document.documentElement.dataset.theme;
@@ -112,10 +119,13 @@ function getClickCoords(event) {
 
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
-  // Blank-white Splash Screen on first load; clicking Buka lifts it with a pure-GPU rolling liquid wave
-  const [welcomeStatus, setWelcomeStatus] = useState('open'); // 'open' | 'transitioning' | 'closed'
+  // Blank-white Splash Screen only on first visit; once entered, reloads go straight to the portfolio
+  const [welcomeStatus, setWelcomeStatus] = useState(() =>
+    hasEnteredWelcome() ? 'closed' : 'open'
+  ); // 'open' | 'transitioning' | 'closed'
   const [introPhase, setIntroPhase] = useState(() => {
     if (typeof window === 'undefined') return 'done';
+    if (hasEnteredWelcome()) return 'done';
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return 'done';
     }
@@ -137,10 +147,10 @@ export default function App() {
 
   // Full-page single-item detail drawer (circular GPU View Transition)
   const [selectedProject, setSelectedProject] = useState(null);
-  const [selectedExperience, setSelectedExperience] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const holoBgRef = useRef(null);
+  const contactBgRef = useRef(null);
   const originCoordsRef = useRef({ x: 640, y: 400 });
   const sectionTriggerRef = useRef(null);
   const itemTriggerRef = useRef(null);
@@ -152,7 +162,6 @@ export default function App() {
     isWelcomeVisible ||
       expandedSection ||
       selectedProject ||
-      selectedExperience ||
       selectedProduct
   );
 
@@ -162,10 +171,16 @@ export default function App() {
     showBackToTop,
     scrollToSection,
     scrollToTop,
+    scrollToY,
   } = usePortfolioScroll(NAV_SECTIONS, isAnyOverlayOpen);
 
   const handleDismissWelcome = useCallback(() => {
     if (welcomeStatus !== 'open') return;
+    try {
+      localStorage.setItem(WELCOME_ENTERED_KEY, '1');
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
     if (reducedMotion) {
       setWelcomeStatus('closed');
       setIntroPhase('done');
@@ -206,7 +221,6 @@ export default function App() {
       document.documentElement.style.overflow = 'hidden';
     } else if (
       !expandedSection &&
-      !selectedExperience &&
       !selectedProject &&
       !selectedProduct
     ) {
@@ -215,7 +229,6 @@ export default function App() {
   }, [
     welcomeStatus,
     expandedSection,
-    selectedExperience,
     selectedProject,
     selectedProduct,
   ]);
@@ -258,6 +271,7 @@ export default function App() {
     ) {
       setTheme(nextTheme);
       holoBgRef.current?.snapTheme(nextTheme === 'dark');
+      contactBgRef.current?.snapTheme(nextTheme === 'dark');
       return;
     }
 
@@ -272,6 +286,7 @@ export default function App() {
       root.style.backgroundColor =
         nextTheme === 'dark' ? '#0d1522' : '#f2f4fe';
       holoBgRef.current?.snapTheme(nextTheme === 'dark');
+      contactBgRef.current?.snapTheme(nextTheme === 'dark');
     });
 
     transition.finished.finally(() => {
@@ -437,7 +452,6 @@ export default function App() {
       const applyState = () => {
         document.documentElement.style.overflow = 'hidden';
         setSelectedProject(type === 'project' ? item : null);
-        setSelectedExperience(type === 'experience' ? item : null);
         setSelectedProduct(type === 'product' ? item : null);
       };
 
@@ -497,7 +511,6 @@ export default function App() {
         document.documentElement.style.overflow = '';
       }
       setSelectedProject(null);
-      setSelectedExperience(null);
       setSelectedProduct(null);
     };
 
@@ -522,6 +535,7 @@ export default function App() {
     const transition = document.startViewTransition(() => {
       flushSync(clearState);
       holoBgRef.current?.renderNow?.();
+      contactBgRef.current?.renderNow?.();
     });
 
     transition.ready
@@ -557,11 +571,6 @@ export default function App() {
     [openItemDetail]
   );
 
-  const handleOpenExperience = useCallback(
-    (experience, event) => openItemDetail('experience', experience, event),
-    [openItemDetail]
-  );
-
   const handleOpenProduct = useCallback(
     (product, event) => openItemDetail('product', product, event),
     [openItemDetail]
@@ -576,8 +585,7 @@ export default function App() {
       <div
         data-active-section={activeSection}
         data-intro={reducedMotion ? 'done' : introPhase}
-        className="group/spotlight relative z-10 flex min-h-screen flex-col text-[var(--text-primary)] selection:bg-[var(--btn-primary-bg)] selection:text-[var(--btn-primary-text)]"
-        style={{ backgroundColor: activeMood.canvasBg }}
+        className="group/spotlight relative z-10 flex min-h-screen flex-col bg-[var(--bg-obsidian)] text-[var(--text-primary)] selection:bg-[var(--btn-primary-bg)] selection:text-[var(--btn-primary-text)]"
       >
       <a
         href="#home"
@@ -586,15 +594,6 @@ export default function App() {
       >
         Lewati ke Konten Utama
       </a>
-
-      <HoloCausticBackground
-        ref={holoBgRef}
-        isDark={isDark}
-        mood={activeMood}
-        reducedMotion={reducedMotion}
-        isActive={welcomeStatus !== 'open'}
-        onReady={handleBgReady}
-      />
 
       <Navbar
         navSections={NAV_SECTIONS}
@@ -607,48 +606,57 @@ export default function App() {
       <main id="main-content" className="relative z-20 flex-1">
         <HomeSection
           theme={theme}
+          mood={activeMood}
+          holoBgRef={holoBgRef}
+          isBgActive={welcomeStatus !== 'open'}
           isMascotActive={!isAnyOverlayOpen}
           reducedMotion={reducedMotion}
+          onBgReady={handleBgReady}
         />
 
-        <div className="mx-auto max-w-5xl px-6 sm:px-10">
-          <AboutSection
-            skillCategories={SKILL_CATEGORIES}
-            onOpenDetail={() => openSectionDetail('about')}
-          />
-
-          <ExperienceSection
-            experiences={EXPERIENCE_LIST}
-            onSelectExperience={handleOpenExperience}
-            onOpenDetail={() => openSectionDetail('experience')}
-          />
+        {/* Calm solid editorial canvas for About -> Contact with curved bottom overlapping Footer */}
+        <div
+          data-testid="solid-content-canvas"
+          className="content-curtain-curve relative z-20 bg-[var(--bg-obsidian)]"
+        >
+          <div className="mx-auto max-w-6xl px-6 sm:px-10">
+            <AboutSection
+              onOpenDetail={() => openSectionDetail('about')}
+            />
+          </div>
 
           <ProjectsSection
             projects={EXHIBITS}
             theme={theme}
+            reducedMotion={reducedMotion}
+            onScrollToY={scrollToY}
             onSelectProject={handleOpenProject}
             onOpenDetail={() => openSectionDetail('project')}
           />
 
           <ProductsSection
             products={BEHANCE_PRODUCTS}
+            categories={PRODUCT_CATEGORIES}
             storeLinks={PRODUCT_STORE_LINKS}
+            theme={theme}
+            reducedMotion={reducedMotion}
+            onScrollToY={scrollToY}
             onSelectProduct={handleOpenProduct}
             onOpenDetail={() => openSectionDetail('product')}
           />
 
           <ContactSection
-            email={CURATOR_PROFILE.email}
-            onOpenDetail={() => openSectionDetail('contact')}
+            profile={CURATOR_PROFILE}
+            theme={theme}
+            mood={themeMoods.contact}
+            contactBgRef={contactBgRef}
+            isBgActive={!isAnyOverlayOpen}
+            reducedMotion={reducedMotion}
           />
         </div>
       </main>
 
-      <Footer
-        profile={CURATOR_PROFILE}
-        navSections={NAV_SECTIONS}
-        onNavigate={scrollToSection}
-      />
+      <Footer profile={CURATOR_PROFILE} />
 
       <button
         type="button"
@@ -686,26 +694,11 @@ export default function App() {
         />
       ) : null}
 
-      {expandedSection === 'experience' ? (
-        <ExperienceDetailPage
-          experiences={EXPERIENCE_LIST}
-          theme={theme}
-          isSuspended={Boolean(
-            selectedExperience || selectedProject || selectedProduct
-          )}
-          onClose={() => closeSectionDetail()}
-          onSelectExperience={handleOpenExperience}
-          onNavigateSection={(nextId) => closeSectionDetail(nextId)}
-        />
-      ) : null}
-
       {expandedSection === 'project' ? (
         <ProjectsDetailPage
           projects={EXHIBITS}
           theme={theme}
-          isSuspended={Boolean(
-            selectedExperience || selectedProject || selectedProduct
-          )}
+          isSuspended={Boolean(selectedProject || selectedProduct)}
           onClose={() => closeSectionDetail()}
           onSelectProject={handleOpenProject}
           onNavigateSection={(nextId) => closeSectionDetail(nextId)}
@@ -718,37 +711,14 @@ export default function App() {
           categories={PRODUCT_CATEGORIES}
           storeLinks={PRODUCT_STORE_LINKS}
           theme={theme}
-          isSuspended={Boolean(
-            selectedExperience || selectedProject || selectedProduct
-          )}
+          isSuspended={Boolean(selectedProject || selectedProduct)}
           onClose={() => closeSectionDetail()}
           onSelectProduct={handleOpenProduct}
           onNavigateSection={(nextId) => closeSectionDetail(nextId)}
         />
       ) : null}
 
-      {expandedSection === 'contact' ? (
-        <ContactDetailPage
-          profile={CURATOR_PROFILE}
-          storeLinks={PRODUCT_STORE_LINKS}
-          theme={theme}
-          onClose={() => closeSectionDetail()}
-        />
-      ) : null}
-
       {/* Single-Item Full-Screen Detail Views (layered above Selengkapnya when opened from inside) */}
-      {selectedExperience ? (
-        <div className="relative z-[60]">
-          <ExperienceDrawer
-            item={selectedExperience}
-            theme={theme}
-            onClose={closeItemDetail}
-            onNavigateExperience={setSelectedExperience}
-            allExperiences={EXPERIENCE_LIST}
-          />
-        </div>
-      ) : null}
-
       {selectedProject ? (
         <div className="relative z-[60]">
           <ProjectDrawer

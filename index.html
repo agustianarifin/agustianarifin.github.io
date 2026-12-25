@@ -40,7 +40,15 @@
                 ? 'dark'
                 : 'light';
           document.documentElement.dataset.theme = theme;
-          document.documentElement.style.backgroundColor = '#ffffff';
+          var forceWelcome = /[?&]welcome=1(?:&|$)/.test(window.location.search);
+          var hasEntered =
+            !forceWelcome &&
+            localStorage.getItem('portfolio-welcome-entered') === '1';
+          document.documentElement.style.backgroundColor = hasEntered
+            ? theme === 'dark'
+              ? '#0d1522'
+              : '#f2f4fe'
+            : '#ffffff';
         } catch (e) {}
       })();
     </script>

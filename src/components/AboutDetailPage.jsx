@@ -1,6 +1,50 @@
 import React, { useEffect, useRef, useState } from 'react';
 import TechIcon from './TechIcon';
 
+const AI_TOPICS = ['Prompt Engineering', 'Agentic Coding', 'Workflow Automation'];
+
+function LevelGauge({ label = 'Menengah', filled = 2, total = 3, isAi = false }) {
+  return (
+    <div
+      role="meter"
+      aria-label={`Tingkat keahlian: ${label} (${filled} dari ${total})`}
+      aria-valuenow={filled}
+      aria-valuemin={0}
+      aria-valuemax={total}
+      className="inline-flex shrink-0 items-center gap-2"
+    >
+      <span className="inline-flex items-center gap-1" aria-hidden="true">
+        {Array.from({ length: total }).map((_, idx) => {
+          const isFilled = idx < filled;
+          return (
+            <span
+              key={idx}
+              className={`h-1.5 w-4 rounded-full transition-colors duration-300 ${
+                isFilled ? '' : 'bg-[var(--border-glass-strong)] opacity-45'
+              }`}
+              style={
+                isFilled
+                  ? isAi
+                    ? {
+                        background:
+                          idx === 0
+                            ? 'linear-gradient(90deg, #7cd7ed, #73a2d1)'
+                            : 'linear-gradient(90deg, #73a2d1, #a9a2de)',
+                      }
+                    : { backgroundColor: 'var(--accent-primary)' }
+                  : undefined
+              }
+            />
+          );
+        })}
+      </span>
+      <span className="font-mono-code text-[11px] font-semibold text-[var(--text-secondary)]">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 /**
  * Full-page dedicated About & Complete Tech Stack view (Blueprint Slate-Cobalt theme).
  */
@@ -13,8 +57,35 @@ export default function AboutDetailPage({
 }) {
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [hoveredSkill, setHoveredSkill] = useState(null);
+  const hoverClearTimerRef = useRef(null);
   const backBtnRef = useRef(null);
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (hoverClearTimerRef.current) {
+        window.clearTimeout(hoverClearTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSkillEnter = (item, category) => {
+    if (hoverClearTimerRef.current) {
+      window.clearTimeout(hoverClearTimerRef.current);
+      hoverClearTimerRef.current = null;
+    }
+    setHoveredSkill({ ...item, category });
+  };
+
+  const handleSkillLeave = () => {
+    if (hoverClearTimerRef.current) {
+      window.clearTimeout(hoverClearTimerRef.current);
+    }
+    hoverClearTimerRef.current = window.setTimeout(() => {
+      setHoveredSkill(null);
+      hoverClearTimerRef.current = null;
+    }, 95);
+  };
 
   useEffect(() => {
     backBtnRef.current?.focus({ preventScroll: true });
@@ -225,16 +296,14 @@ export default function AboutDetailPage({
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {skillCategories.map((group) => (
               <div key={group.category} className="crystal-card rounded-2xl p-5">
-                <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3">
+                <div className="flex items-center justify-between gap-3 border-b border-[var(--border-glass)] pb-3">
                   <h3 className="font-mono-code text-xs font-bold tracking-wider text-[var(--text-primary)] uppercase">
                     {group.category}
                   </h3>
-                  <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                    {group.items.length} item
-                  </span>
+                  <LevelGauge label="Menengah" filled={2} total={3} />
                 </div>
 
-                <ul className="mt-4 flex flex-wrap gap-2.5">
+                <ul className="tech-tile-group mt-4 flex flex-wrap gap-2.5">
                   {group.items.map((item) => {
                     const isSelected = selectedSkill?.id === item.id;
                     return (
@@ -251,13 +320,13 @@ export default function AboutDetailPage({
                             )
                           }
                           onMouseEnter={() =>
-                            setHoveredSkill({ ...item, category: group.category })
+                            handleSkillEnter(item, group.category)
                           }
-                          onMouseLeave={() => setHoveredSkill(null)}
+                          onMouseLeave={handleSkillLeave}
                           onFocus={() =>
-                            setHoveredSkill({ ...item, category: group.category })
+                            handleSkillEnter(item, group.category)
                           }
-                          onBlur={() => setHoveredSkill(null)}
+                          onBlur={handleSkillLeave}
                           className={`tech-icon-tile inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
                             isSelected
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-tile-hover)] text-[var(--text-primary)] ring-2 ring-[var(--accent-primary)]'
@@ -277,6 +346,33 @@ export default function AboutDetailPage({
                 </ul>
               </div>
             ))}
+
+            {/* AI Capability Card Matching Detail Grid */}
+            <div
+              data-testid="about-detail-ai-skill-card"
+              className="crystal-card rounded-2xl p-5 sm:col-span-2"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--border-glass)] pb-3">
+                <h3 className="font-mono-code text-xs font-bold tracking-wider text-[var(--text-primary)] uppercase">
+                  AI
+                </h3>
+                <LevelGauge label="Menengah" filled={2} total={3} isAi />
+              </div>
+
+              <ul
+                className="mt-4 flex flex-wrap gap-2.5"
+                aria-label="Fokus keahlian AI"
+              >
+                {AI_TOPICS.map((topic) => (
+                  <li
+                    key={topic}
+                    className="font-ui inline-flex h-10 items-center rounded-xl border border-[var(--tile-border)] bg-[var(--bg-tile)] px-3.5 text-xs font-semibold text-[var(--text-secondary)]"
+                  >
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -293,10 +389,10 @@ export default function AboutDetailPage({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('experience')}
+            onClick={() => onNavigateSection('project')}
             className="btn-crystal-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold"
           >
-            <span>Lanjut ke Pengalaman</span>
+            <span>Lanjut ke Proyek</span>
             <span aria-hidden="true">→</span>
           </button>
         </footer>

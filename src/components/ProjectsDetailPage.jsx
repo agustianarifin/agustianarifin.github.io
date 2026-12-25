@@ -103,7 +103,7 @@ export default function ProjectsDetailPage({
 
           <div className="flex items-center gap-3">
             <span className="font-mono-code hidden text-xs font-semibold text-[var(--text-muted)] sm:inline">
-              03 · Arsip Proyek ({projects.length} Studi Kasus)
+              02 · Arsip Proyek ({projects.length} Studi Kasus)
             </span>
             <button
               type="button"

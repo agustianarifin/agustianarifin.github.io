@@ -103,7 +103,7 @@ export function usePortfolioScroll(sections, isScrollLocked) {
         window.clearTimeout(scrollLockTimeoutRef.current);
       }
 
-      const scrollOffset = sectionId === 'home' ? 0 : -56;
+      const scrollOffset = 0;
 
       if (lenisRef.current) {
         lenisRef.current.scrollTo(targetEl, {
@@ -141,11 +141,30 @@ export function usePortfolioScroll(sections, isScrollLocked) {
     }
   }, [reducedMotion, sections]);
 
+  const scrollToY = useCallback(
+    (targetY) => {
+      const clampedY = Math.max(0, Math.round(targetY));
+      if (lenisRef.current && !reducedMotion) {
+        lenisRef.current.scrollTo(clampedY, {
+          duration: 0.85,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+        });
+      } else {
+        window.scrollTo({
+          top: clampedY,
+          behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [reducedMotion]
+  );
+
   return {
     reducedMotion,
     activeSection,
     showBackToTop,
     scrollToSection,
     scrollToTop,
+    scrollToY,
   };
 }
