@@ -89,7 +89,9 @@ export const SKILL_CATEGORIES = [
   },
 ];
 
-export const EXHIBITS = [
+// Real private client & e-Gov projects safely hidden while under NDA/private access.
+// Tree-shaken out of the public bundle unless explicitly re-exported into EXHIBITS.
+export const PRIVATE_EXHIBITS = [
   {
     id: 'katalog-01',
     featured: true,
@@ -98,10 +100,30 @@ export const EXHIBITS = [
     year: '2025',
     category: 'e-Government & GIS',
     statusBadge: 'Sistem Produksi e-Gov',
-    image: '/exhibits/exhibit-01.svg',
+    image: '/exhibits/landing-01.webp',
     stageImage: '/exhibits/stage-01.webp',
     imageAlt:
-      'Diagram arsitektur SIT Dinas Sosial Kabupaten Madiun menampilkan peta GIS DTKS/PMKS, alur penyaluran bansos, dan modul AI Chatbot layanan publik',
+      'Tampilan halaman utama SIT Dinas Sosial Kabupaten Madiun menampilkan layanan sosial, pelatihan, dan sertifikasi terpadu',
+    previewSlides: [
+      {
+        id: 'landing',
+        label: 'Landing Page DinsosSIT',
+        src: '/exhibits/landing-01.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'services',
+        label: 'Ruang Lingkup Layanan Publik',
+        src: '/exhibits/feature-01.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'architecture',
+        label: 'Diagram Arsitektur Sistem',
+        src: '/exhibits/exhibit-01.svg',
+        fit: 'contain',
+      },
+    ],
     summary:
       'Platform terpadu pengelolaan data PMKS dan DTKS berbasis peta geospasial (GIS), verifikasi bantuan sosial, asesmen lapangan, marketplace KUBE disabilitas, serta asisten AI Chatbot layanan publik.',
     curatorProblem:
@@ -165,10 +187,30 @@ export const EXHIBITS = [
     year: '2025',
     category: 'Platform Ketenagakerjaan',
     statusBadge: 'Sistem Produksi e-Gov',
-    image: '/exhibits/exhibit-02.svg',
+    image: '/exhibits/landing-02.webp',
     stageImage: '/exhibits/stage-02.webp',
     imageAlt:
-      'Diagram arsitektur SIT Dinas Tenaga Kerja Kabupaten Madiun menampilkan CV & Portfolio Builder, portal lowongan kerja, LMS pelatihan, dan verifikasi sertifikat QR',
+      'Tampilan halaman utama SIT Dinas Tenaga Kerja Kabupaten Madiun untuk pencarian kerja, rekrutmen, dan sertifikasi kompetensi',
+    previewSlides: [
+      {
+        id: 'landing',
+        label: 'Landing Page Disnaker SIT',
+        src: '/exhibits/landing-02.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'certificate',
+        label: 'Verifikasi Keaslian Sertifikat',
+        src: '/exhibits/feature-02.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'architecture',
+        label: 'Diagram Arsitektur Sistem',
+        src: '/exhibits/exhibit-02.svg',
+        fit: 'contain',
+      },
+    ],
     summary:
       'Ekosistem ketenagakerjaan daerah yang mengintegrasikan portal lowongan kerja, CV & Portfolio Builder interaktif, pelatihan e-learning (LMS), ujian kompetensi CBT, serta penerbitan sertifikat digital ber-QR Code.',
     curatorProblem:
@@ -232,10 +274,30 @@ export const EXHIBITS = [
     year: '2025',
     category: 'EduTech & FinTech',
     statusBadge: 'Arsitektur 21 Modul',
-    image: '/exhibits/exhibit-03.svg',
+    image: '/exhibits/landing-03.webp',
     stageImage: '/exhibits/stage-03.webp',
     imageAlt:
-      'Diagram arsitektur Platform Bimbel Online Ladida menampilkan 21 package modular razen/*, mesin CBT, payment gateway Duitku, dan kliring komisi BIFAST',
+      'Tampilan halaman utama Platform Bimbel dan Tryout CBT Ladida untuk program persiapan CPNS, PPPK, dan PPG',
+    previewSlides: [
+      {
+        id: 'landing',
+        label: 'Landing Page Bimbel Ladida',
+        src: '/exhibits/landing-03.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'faq',
+        label: 'Pusat Bantuan & FAQ Ladida',
+        src: '/exhibits/feature-03.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'architecture',
+        label: 'Diagram Arsitektur Modular',
+        src: '/exhibits/exhibit-03.svg',
+        fit: 'contain',
+      },
+    ],
     summary:
       'Platform bimbingan belajar dan tryout ujian CBT online dengan 21 package modular internal, sistem keranjang dan bundel kelas, komisi afiliasi otomatis, integrasi pembayaran Duitku, serta proteksi batas perangkat.',
     curatorProblem:
@@ -297,10 +359,30 @@ export const EXHIBITS = [
     year: '2025',
     category: 'e-Government & GIS',
     statusBadge: 'Sistem Produksi e-Gov',
-    image: '/exhibits/exhibit-04.svg',
+    image: '/exhibits/landing-04.webp',
     stageImage: '/exhibits/stage-04.webp',
     imageAlt:
-      'Peta sebaran GIS UMKM SIT Dinas Perdagkopum Kabupaten Madiun menampilkan klaster kecamatan, verifikasi legalitas NIB, dan analitik katalog produk',
+      'Tampilan halaman utama SIT Dinas Perdagkopum portal layanan digital UMKM, pelatihan, dan katalog produk',
+    previewSlides: [
+      {
+        id: 'landing',
+        label: 'Landing Page SIT Perdagkop',
+        src: '/exhibits/landing-04.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'gis',
+        label: 'Peta Sebaran GIS UMKM',
+        src: '/exhibits/feature-04.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'architecture',
+        label: 'Diagram Arsitektur Sistem',
+        src: '/exhibits/exhibit-04.svg',
+        fit: 'contain',
+      },
+    ],
     summary:
       'Platform pendataan dan pemberdayaan UMKM, koperasi, serta perdagangan daerah yang mencakup peta sebaran usaha berbasis GIS, verifikasi legalitas & SPJ bantuan, katalog etalase produk, serta analitik kunjungan.',
     curatorProblem:
@@ -364,9 +446,23 @@ export const EXHIBITS = [
     year: '2024',
     category: 'Analitik Lingkungan',
     statusBadge: '11 OPD & 12 Korporasi',
-    image: '/exhibits/exhibit-05.svg',
+    image: '/exhibits/stuart-scared.webp',
     imageAlt:
-      'Dasbor analitik SignSmart v2 menampilkan grafik emisi Gas Rumah Kaca lintas 5 sektor untuk DLH, 11 OPD, dan 12 perusahaan industri di Madiun',
+      'Preview aplikasi SignSmart v2 belum tersedia secara publik (ilustrasi placeholder Scared Stuart Little)',
+    previewSlides: [
+      {
+        id: 'landing',
+        label: 'Preview Sistem Belum Publik',
+        src: '/exhibits/stuart-scared.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'architecture',
+        label: 'Diagram Arsitektur Emisi GRK',
+        src: '/exhibits/exhibit-05.svg',
+        fit: 'contain',
+      },
+    ],
     summary:
       'Sistem informasi inventarisasi dan perhitungan emisi Gas Rumah Kaca (GRK) lintas 5 sektor utama (Energi, IPPU, Pertanian, Kehutanan, Limbah) untuk Dinas Lingkungan Hidup, 11 OPD, dan 12 perusahaan di Madiun.',
     curatorProblem:
@@ -426,9 +522,23 @@ export const EXHIBITS = [
     year: '2024',
     category: 'Sistem Keuangan & Jurnal',
     statusBadge: 'Publikasi Jurnal Ilmiah',
-    image: '/exhibits/exhibit-06.svg',
+    image: '/exhibits/stuart-scared.webp',
     imageAlt:
-      'Skema Sistem Informasi Akuntansi Koperasi Bank Difabel Yogyakarta menampilkan modul jurnal umum, buku besar, laporan arus kas, dan referensi DOI jurnal Dinamisia',
+      'Preview aplikasi Sistem Akuntansi Koperasi Bank Difabel belum tersedia secara publik (ilustrasi placeholder Scared Stuart Little)',
+    previewSlides: [
+      {
+        id: 'landing',
+        label: 'Preview Sistem Belum Publik',
+        src: '/exhibits/stuart-scared.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'architecture',
+        label: 'Skema Akuntansi Koperasi',
+        src: '/exhibits/exhibit-06.svg',
+        fit: 'contain',
+      },
+    ],
     summary:
       'Sistem informasi akuntansi dan pengelolaan keuangan berbasis web untuk Koperasi Pemasaran Bangun Akses Kemandirian (Bank) Difabel Yogyakarta, terdokumentasi dalam publikasi jurnal ilmiah pengabdian masyarakat.',
     curatorProblem:
@@ -480,6 +590,238 @@ export const EXHIBITS = [
     repoUrl: 'https://github.com/agustianarifin',
     repoNotice:
       'Publikasi ilmiah dapat diakses melalui DOI Jurnal Dinamisia, sedangkan repositori aplikasi dikelola untuk operasional internal koperasi.',
+  },
+];
+
+// Active public placeholder catalog shown while real client projects remain private/hidden.
+export const EXHIBITS = [
+  {
+    id: 'empty-01',
+    featured: true,
+    isEmptyPlaceholder: true,
+    title: 'Proyek Masih Privat',
+    editorialTag: 'Repositori Internal & Akses Terbatas',
+    year: 'Privat',
+    category: 'Private Project',
+    statusBadge: 'Akses Terbatas',
+    image: '/exhibits/empty-stuart-banner.webp',
+    imageAlt:
+      'Placeholder proyek privat menggunakan ilustrasi Scared Stuart Little',
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Preview Belum Tersedia',
+        src: '/exhibits/empty-stuart-banner.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'private',
+        label: 'Status Proyek Privat',
+        src: '/exhibits/empty-slide-private.svg',
+        fit: 'cover',
+      },
+      {
+        id: 'folder',
+        label: 'Arsip Terkunci',
+        src: '/exhibits/empty-slide-folder.webp',
+        fit: 'cover',
+      },
+    ],
+    summary:
+      'Proyek pada slot ini masih dikunci di repositori internal dan belum bisa dibuka ke publik. Begitu izin publikasi turun, tampilan asli dan studi kasus lengkapnya akan menggantikan ruang ini.',
+    techStack: ['Status: Privat', 'Repositori Terkunci', 'Belum Publik'],
+    liveUrl: null,
+    repoUrl: null,
+  },
+  {
+    id: 'empty-02',
+    featured: true,
+    isEmptyPlaceholder: true,
+    title: 'Ruang Pamer Kosong',
+    editorialTag: 'Slot Katalog Belum Terisi',
+    year: 'Kosong',
+    category: 'Empty Slot',
+    statusBadge: 'Belum Terisi',
+    image: '/exhibits/empty-stuart-banner.webp',
+    imageAlt:
+      'Placeholder ruang pamer kosong menggunakan ilustrasi Scared Stuart Little',
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Slot Kosong',
+        src: '/exhibits/empty-stuart-banner.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'blank',
+        label: 'Kanvas Kosong',
+        src: '/exhibits/empty-slide-blank.svg',
+        fit: 'cover',
+      },
+      {
+        id: 'folder',
+        label: 'Arsip Terkunci',
+        src: '/exhibits/empty-slide-folder.webp',
+        fit: 'cover',
+      },
+    ],
+    summary:
+      'Belum ada studi kasus publik yang dipajang di ruang ini. Slot ini sengaja dibiarkan kosong sambil menunggu proyek open-source atau rilisan non-NDA berikutnya selesai dirapikan.',
+    techStack: ['Status: Kosong', 'Tanpa Demo', 'Menunggu Rilis Publik'],
+    liveUrl: null,
+    repoUrl: null,
+  },
+  {
+    id: 'empty-03',
+    featured: true,
+    isEmptyPlaceholder: true,
+    title: 'Arsip Belum Dibuka',
+    editorialTag: 'Disembunyikan Sementara',
+    year: 'NDA',
+    category: 'Hidden Archive',
+    statusBadge: 'Disembunyikan',
+    image: '/exhibits/empty-stuart-banner.webp',
+    imageAlt:
+      'Placeholder arsip tersembunyi menggunakan ilustrasi Scared Stuart Little',
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Arsip Belum Dibuka',
+        src: '/exhibits/empty-stuart-banner.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'archived',
+        label: 'Konten Disembunyikan',
+        src: '/exhibits/empty-slide-archived.svg',
+        fit: 'cover',
+      },
+      {
+        id: 'folder',
+        label: 'Arsip Terkunci',
+        src: '/exhibits/empty-slide-folder.webp',
+        fit: 'cover',
+      },
+    ],
+    summary:
+      'Seluruh tangkapan layar, detail arsitektur, dan kode sumber untuk proyek ini sedang disembunyikan sementara sesuai ketentuan kerahasiaan pengerjaan.',
+    techStack: ['Status: Disembunyikan', 'Perjanjian Kerahasiaan', 'No Preview'],
+    liveUrl: null,
+    repoUrl: null,
+  },
+  {
+    id: 'empty-04',
+    featured: true,
+    isEmptyPlaceholder: true,
+    title: 'Akses Internal Saja',
+    editorialTag: 'Lingkungan Staging Non-Publik',
+    year: 'Privat',
+    category: 'Private Project',
+    statusBadge: 'Non-Publik',
+    image: '/exhibits/empty-stuart-banner.webp',
+    imageAlt:
+      'Placeholder proyek internal menggunakan ilustrasi Scared Stuart Little',
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Akses Internal',
+        src: '/exhibits/empty-stuart-banner.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'private',
+        label: 'Status Proyek Privat',
+        src: '/exhibits/empty-slide-private.svg',
+        fit: 'cover',
+      },
+      {
+        id: 'blank',
+        label: 'Kanvas Kosong',
+        src: '/exhibits/empty-slide-blank.svg',
+        fit: 'cover',
+      },
+    ],
+    summary:
+      'Sistem pada slot ini hanya berjalan di lingkungan internal dan tidak memiliki tautan pratinjau publik. Untuk sementara tidak ada halaman aplikasi yang ditampilkan di sini.',
+    techStack: ['Status: Internal', 'Tanpa Akses Publik', 'Slot Kosong'],
+    liveUrl: null,
+    repoUrl: null,
+  },
+  {
+    id: 'empty-05',
+    featured: false,
+    isEmptyPlaceholder: true,
+    title: 'Belum Ada Demo Publik',
+    editorialTag: 'Placeholder Katalog Kosong',
+    year: 'Kosong',
+    category: 'Empty Slot',
+    statusBadge: 'Menunggu Rilis',
+    image: '/exhibits/empty-stuart-banner.webp',
+    imageAlt:
+      'Placeholder proyek tanpa demo publik menggunakan ilustrasi Scared Stuart Little',
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Belum Ada Demo',
+        src: '/exhibits/empty-stuart-banner.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'blank',
+        label: 'Kanvas Kosong',
+        src: '/exhibits/empty-slide-blank.svg',
+        fit: 'cover',
+      },
+      {
+        id: 'archived',
+        label: 'Konten Disembunyikan',
+        src: '/exhibits/empty-slide-archived.svg',
+        fit: 'cover',
+      },
+    ],
+    summary:
+      'Belum ada proyek publik yang dipasangkan di posisi ini. Tidak ada tangkapan layar maupun tautan demo yang aktif sampai proyek baru siap dipamerkan secara terbuka.',
+    techStack: ['Status: Kosong', 'Belum Dirilis', 'Placeholder'],
+    liveUrl: null,
+    repoUrl: null,
+  },
+  {
+    id: 'empty-06',
+    featured: false,
+    isEmptyPlaceholder: true,
+    title: 'Slot Cadangan Katalog',
+    editorialTag: 'Kosong & Siap Diisi Karya Baru',
+    year: 'Kosong',
+    category: 'Empty Slot',
+    statusBadge: 'Siap Diisi',
+    image: '/exhibits/empty-stuart-banner.webp',
+    imageAlt:
+      'Placeholder slot cadangan katalog menggunakan ilustrasi Scared Stuart Little',
+    previewSlides: [
+      {
+        id: 'banner',
+        label: 'Slot Cadangan',
+        src: '/exhibits/empty-stuart-banner.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'folder',
+        label: 'Arsip Terkunci',
+        src: '/exhibits/empty-slide-folder.webp',
+        fit: 'cover',
+      },
+      {
+        id: 'blank',
+        label: 'Kanvas Kosong',
+        src: '/exhibits/empty-slide-blank.svg',
+        fit: 'cover',
+      },
+    ],
+    summary:
+      'Ruang katalog ini masih benar-benar kosong dan disiapkan untuk karya publik berikutnya. Kalau butuh informasi portofolio privat lebih lanjut, silakan hubungi langsung lewat bagian Contact.',
+    techStack: ['Status: Kosong', 'Terbuka untuk Proyek Baru'],
+    liveUrl: null,
+    repoUrl: null,
   },
 ];
 

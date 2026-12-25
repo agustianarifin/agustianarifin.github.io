@@ -7,8 +7,6 @@ import Footer from './components/Footer';
 import HomeSection from './components/HomeSection';
 import Navbar from './components/Navbar';
 import ProductsSection from './components/ProductsSection';
-import ProjectDrawer from './components/ProjectDrawer';
-import ProjectsDetailPage from './components/ProjectsDetailPage';
 import ProjectsSection from './components/ProjectsSection';
 import SmoothCursor from './components/SmoothCursor';
 import WelcomeGate from './components/WelcomeGate';
@@ -91,29 +89,6 @@ function getInitialTheme() {
   return 'light';
 }
 
-function getClickCoords(event) {
-  const fallback = {
-    x: typeof window !== 'undefined' ? window.innerWidth / 2 : 640,
-    y: typeof window !== 'undefined' ? window.innerHeight / 2 : 400,
-  };
-  if (!event) return fallback;
-
-  if (
-    typeof event.clientX === 'number' &&
-    typeof event.clientY === 'number' &&
-    (event.clientX !== 0 || event.clientY !== 0)
-  ) {
-    return { x: event.clientX, y: event.clientY };
-  }
-
-  if (event.currentTarget?.getBoundingClientRect) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  }
-
-  return fallback;
-}
-
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   // Blank-white Splash Screen only on first visit; once entered, reloads go straight to the portfolio
@@ -139,32 +114,31 @@ export default function App() {
     bgReadyResolveRef.current?.();
   }, []);
 
-  // Full-page "Selengkapnya" overlay per menu (horizontal slide smooth ease-in-out)
+  // Full-page "Selengkapnya" overlay for #about (horizontal slide smooth ease-in-out)
   const [expandedSection, setExpandedSection] = useState(null);
-  // In-place choreographed expanded unlimited loop for #product (no page slide)
+  // In-place choreographed expanded unlimited loops for #project & #product (no page slide)
+  const [isProjectCatalogOpen, setIsProjectCatalogOpen] = useState(false);
   const [isProductCatalogOpen, setIsProductCatalogOpen] = useState(false);
 
-  // Full-page single-item detail drawer for #project, and in-place card-to-left detail for #product
+  // In-place zero-vertical-scroll detail views for #project & #product
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  const isProjectStageExpanded = Boolean(isProjectCatalogOpen || selectedProject);
   const isProductStageExpanded = Boolean(isProductCatalogOpen || selectedProduct);
+  const isStageOverlayOpen = Boolean(
+    isProjectStageExpanded || isProductStageExpanded
+  );
 
   const holoBgRef = useRef(null);
   const contactBgRef = useRef(null);
-  const originCoordsRef = useRef({ x: 640, y: 400 });
   const sectionTriggerRef = useRef(null);
-  const itemTriggerRef = useRef(null);
   const isTransitioningRef = useRef(false);
 
   const isDark = theme === 'dark';
   const isWelcomeVisible = welcomeStatus !== 'closed';
   const isAnyOverlayOpen = Boolean(
-    isWelcomeVisible ||
-      expandedSection ||
-      isProductCatalogOpen ||
-      selectedProject ||
-      selectedProduct
+    isWelcomeVisible || expandedSection || isStageOverlayOpen
   );
 
   const {
@@ -219,22 +193,12 @@ export default function App() {
   }, [introPhase]);
 
   useEffect(() => {
-    if (welcomeStatus !== 'closed' || isProductStageExpanded) {
+    if (welcomeStatus !== 'closed' || isStageOverlayOpen) {
       document.documentElement.style.overflow = 'hidden';
-    } else if (
-      !expandedSection &&
-      !selectedProject &&
-      !selectedProduct
-    ) {
+    } else if (!expandedSection) {
       document.documentElement.style.overflow = '';
     }
-  }, [
-    welcomeStatus,
-    expandedSection,
-    isProductStageExpanded,
-    selectedProject,
-    selectedProduct,
-  ]);
+  }, [welcomeStatus, expandedSection, isStageOverlayOpen]);
 
   useEffect(() => {
     return () => {
@@ -441,140 +405,13 @@ export default function App() {
     [reducedMotion]
   );
 
-  // Zero-flicker GPU circular View Transition (open single item detail)
-  const openItemDetail = useCallback(
-    (type, item, event) => {
-      if (isTransitioningRef.current) return;
+  const handleOpenProject = useCallback((project) => {
+    setSelectedProject(project);
+  }, []);
 
-      const coords = getClickCoords(event);
-      originCoordsRef.current = coords;
-      if (document.activeElement instanceof HTMLElement) {
-        itemTriggerRef.current = document.activeElement;
-      }
-
-      const applyState = () => {
-        document.documentElement.style.overflow = 'hidden';
-        setSelectedProject(type === 'project' ? item : null);
-        setSelectedProduct(type === 'product' ? item : null);
-      };
-
-      if (reducedMotion || typeof document.startViewTransition !== 'function') {
-        applyState();
-        return;
-      }
-
-      isTransitioningRef.current = true;
-      const root = document.documentElement;
-      root.dataset.vt = 'detail-open';
-
-      const endRadius = Math.hypot(
-        Math.max(coords.x, window.innerWidth - coords.x),
-        Math.max(coords.y, window.innerHeight - coords.y)
-      );
-
-      const transition = document.startViewTransition(() => {
-        flushSync(applyState);
-      });
-
-      transition.ready
-        .then(() => {
-          root.animate(
-            {
-              clipPath: [
-                `circle(0px at ${coords.x}px ${coords.y}px)`,
-                `circle(${endRadius}px at ${coords.x}px ${coords.y}px)`,
-              ],
-            },
-            {
-              duration: 460,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'both',
-              pseudoElement: '::view-transition-new(root)',
-            }
-          );
-        })
-        .catch(() => {});
-
-      transition.finished.finally(() => {
-        if (root.dataset.vt === 'detail-open') {
-          delete root.dataset.vt;
-        }
-        isTransitioningRef.current = false;
-      });
-    },
-    [reducedMotion]
-  );
-
-  // Zero-flicker GPU circular View Transition (close single item detail)
-  const closeItemDetail = useCallback(() => {
-    const clearState = () => {
-      if (!expandedSection && !isProductCatalogOpen) {
-        document.documentElement.style.overflow = '';
-      }
-      setSelectedProject(null);
-      setSelectedProduct(null);
-    };
-
-    if (
-      isTransitioningRef.current ||
-      reducedMotion ||
-      typeof document.startViewTransition !== 'function'
-    ) {
-      clearState();
-      window.requestAnimationFrame(() =>
-        itemTriggerRef.current?.focus?.({ preventScroll: true })
-      );
-      return;
-    }
-
-    isTransitioningRef.current = true;
-    const root = document.documentElement;
-    root.dataset.vt = 'detail-close';
-
-    const coords = originCoordsRef.current;
-    const endRadius = Math.hypot(
-      Math.max(coords.x, window.innerWidth - coords.x),
-      Math.max(coords.y, window.innerHeight - coords.y)
-    );
-
-    const transition = document.startViewTransition(() => {
-      flushSync(clearState);
-      holoBgRef.current?.renderNow?.();
-      contactBgRef.current?.renderNow?.();
-    });
-
-    transition.ready
-      .then(() => {
-        root.animate(
-          {
-            clipPath: [
-              `circle(${endRadius}px at ${coords.x}px ${coords.y}px)`,
-              `circle(0px at ${coords.x}px ${coords.y}px)`,
-            ],
-          },
-          {
-            duration: 400,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'both',
-            pseudoElement: '::view-transition-old(root)',
-          }
-        );
-      })
-      .catch(() => {});
-
-    transition.finished.finally(() => {
-      if (root.dataset.vt === 'detail-close') {
-        delete root.dataset.vt;
-      }
-      isTransitioningRef.current = false;
-      itemTriggerRef.current?.focus?.({ preventScroll: true });
-    });
-  }, [reducedMotion, expandedSection, isProductCatalogOpen]);
-
-  const handleOpenProject = useCallback(
-    (project, event) => openItemDetail('project', project, event),
-    [openItemDetail]
-  );
+  const handleCloseProject = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
 
   const handleOpenProduct = useCallback((product) => {
     setSelectedProduct(product);
@@ -607,14 +444,20 @@ export default function App() {
         navSections={NAV_SECTIONS}
         activeSection={activeSection}
         theme={theme}
-        compactLeft={isProductStageExpanded}
+        compactLeft={isStageOverlayOpen}
         onToggleTheme={toggleTheme}
         onNavigate={(sectionId, event) => {
-          if (isProductStageExpanded) {
+          if (isStageOverlayOpen) {
+            const stayedOnProject =
+              isProjectStageExpanded && sectionId === 'project';
+            const stayedOnProduct =
+              isProductStageExpanded && sectionId === 'product';
+            setSelectedProject(null);
+            setIsProjectCatalogOpen(false);
             setSelectedProduct(null);
             setIsProductCatalogOpen(false);
             document.documentElement.style.overflow = '';
-            if (sectionId === 'product') return;
+            if (stayedOnProject || stayedOnProduct) return;
             window.requestAnimationFrame(() => {
               scrollToSection(sectionId, event);
             });
@@ -651,9 +494,20 @@ export default function App() {
             theme={theme}
             reducedMotion={reducedMotion}
             isInteractive={!isAnyOverlayOpen}
+            isCatalogOpen={isProjectCatalogOpen}
+            selectedProject={selectedProject}
             onScrollToY={scrollToY}
+            onToggleCatalog={setIsProjectCatalogOpen}
             onSelectProject={handleOpenProject}
-            onOpenDetail={() => openSectionDetail('project')}
+            onCloseProject={handleCloseProject}
+            onNavigateContact={() => {
+              setSelectedProject(null);
+              setIsProjectCatalogOpen(false);
+              document.documentElement.style.overflow = '';
+              window.requestAnimationFrame(() => {
+                scrollToSection('contact');
+              });
+            }}
           />
 
           <ProductsSection
@@ -706,7 +560,7 @@ export default function App() {
         </svg>
       </button>
 
-      {/* Dedicated Full-Page "Selengkapnya" Views (Horizontal Slide Smooth Ease-In-Out) */}
+      {/* Dedicated Full-Page "Selengkapnya" View for #about (Horizontal Slide Smooth Ease-In-Out) */}
       {expandedSection === 'about' ? (
         <AboutDetailPage
           profile={CURATOR_PROFILE}
@@ -715,30 +569,6 @@ export default function App() {
           onClose={() => closeSectionDetail()}
           onNavigateSection={(nextId) => closeSectionDetail(nextId)}
         />
-      ) : null}
-
-      {expandedSection === 'project' ? (
-        <ProjectsDetailPage
-          projects={EXHIBITS}
-          theme={theme}
-          isSuspended={Boolean(selectedProject || selectedProduct)}
-          onClose={() => closeSectionDetail()}
-          onSelectProject={handleOpenProject}
-          onNavigateSection={(nextId) => closeSectionDetail(nextId)}
-        />
-      ) : null}
-
-      {/* Single-Item Full-Screen Detail View for #project */}
-      {selectedProject ? (
-        <div className="relative z-[70]">
-          <ProjectDrawer
-            item={selectedProject}
-            theme={theme}
-            onClose={closeItemDetail}
-            onNavigateProject={setSelectedProject}
-            allProjects={EXHIBITS}
-          />
-        </div>
       ) : null}
       </div>
 

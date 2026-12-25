@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none">
+  <defs>
+    <pattern id="grid-private" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" stroke="#a5e4f3" stroke-opacity="0.065" stroke-width="1" />
+    </pattern>
+    <radialGradient id="glow-private-1" cx="28%" cy="24%" r="54%">
+      <stop offset="0%" stop-color="#a5e4f3" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0b1220" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-private-2" cx="76%" cy="78%" r="50%">
+      <stop offset="0%" stop-color="#d7c1e8" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0b1220" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="card-stroke-private" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5e4f3" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#b9cbf2" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#d7c1e8" stop-opacity="0.38" />
+    </linearGradient>
+    <linearGradient id="card-fill-private" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#152236" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#0e1728" stop-opacity="0.92" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="#0b1220" />
+  <rect width="1200" height="675" fill="url(#grid-private)" />
+  <rect width="1200" height="675" fill="url(#glow-private-1)" />
+  <rect width="1200" height="675" fill="url(#glow-private-2)" />
+
+  <!-- Centered Minimalist Glass Lock Card -->
+  <rect x="300" y="168" width="600" height="339" rx="28" fill="url(#card-fill-private)" stroke="url(#card-stroke-private)" stroke-width="1.5" />
+  <rect x="318" y="186" width="564" height="303" rx="20" stroke="#eef2fc" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="6 8" />
+
+  <!-- Minimalist Padlock Icon -->
+  <g transform="translate(566, 224)">
+    <rect x="0" y="0" width="68" height="68" rx="20" fill="#a5e4f3" fill-opacity="0.10" stroke="#a5e4f3" stroke-opacity="0.34" stroke-width="1.4" />
+    <rect x="21" y="31" width="26" height="20" rx="5" stroke="#eef2fc" stroke-width="2.2" />
+    <path d="M26 31V25a8 8 0 0 1 16 0v6" stroke="#a5e4f3" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="34" cy="41" r="2.2" fill="#a5e4f3" />
+  </g>
+
+  <!-- Minimalist Typography -->
+  <text x="600" y="344" text-anchor="middle" fill="#eef2fc" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="2.2">PRIVATE PROJECT</text>
+  <text x="600" y="382" text-anchor="middle" fill="#9fb0c9" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="400">Preview aplikasi disembunyikan sementara karena bersifat privat.</text>
+
+  <!-- Subtle Status Pill -->
+  <rect x="498" y="416" width="204" height="34" rx="17" fill="#eef2fc" fill-opacity="0.05" stroke="#a5e4f3" stroke-opacity="0.24" stroke-width="1" />
+  <text x="600" y="438" text-anchor="middle" fill="#a5e4f3" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.2">NO PUBLIC PREVIEW</text>
+</svg>

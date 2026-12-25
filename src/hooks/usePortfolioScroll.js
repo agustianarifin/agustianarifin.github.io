@@ -144,11 +144,11 @@ export function usePortfolioScroll(sections, isScrollLocked) {
   }, [reducedMotion, sections]);
 
   const scrollToY = useCallback(
-    (targetY) => {
+    (targetY, duration = 0.85) => {
       const clampedY = Math.max(0, Math.round(targetY));
       if (lenisRef.current && !reducedMotion) {
         lenisRef.current.scrollTo(clampedY, {
-          duration: 0.85,
+          duration,
           easing: (t) => 1 - Math.pow(1 - t, 4),
         });
       } else {

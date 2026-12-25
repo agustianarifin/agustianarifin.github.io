@@ -182,8 +182,9 @@ h4,
   font-family: var(--font-hero);
 }
 
-/* Condensed Playful Card Title -> Archivo Narrow (#product Pillowfort-style cards) */
+/* Condensed Playful Card Title -> Archivo Narrow (#product & #project cards) */
 h3.product-wall-title,
+h3.project-fan-title,
 .font-card-title {
   font-family: var(--font-card-title);
 }
@@ -1470,6 +1471,10 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
   }
 
   .project-showcase-stage {
+    --project-band-bg: #e8ecf9;
+    --project-band-border: rgba(53, 85, 138, 0.22);
+    --project-grid-line: rgba(34, 58, 102, 0.125);
+    --proj-stage-fs: clamp(10.5px, min(1.02vw, 1.65dvh), 15.5px);
     position: sticky;
     top: 0;
     display: flex;
@@ -1478,25 +1483,196 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     min-height: var(--stage-height);
     height: var(--stage-height);
     padding-top: 2.25rem;
-    overflow-x: clip;
+    overflow: hidden;
+  }
+
+  html[data-theme="dark"] .project-showcase-stage {
+    --project-band-bg: #080e1a;
+    --project-band-border: rgba(167, 196, 232, 0.22);
+    --project-grid-line: rgba(167, 196, 232, 0.12);
+  }
+
+  .project-showcase-stage.is-expanded {
+    background-color: var(--project-band-bg);
+    transition: background-color 0.45s ease;
+  }
+
+  /* Recessed architectural blueprint grid fading cleanly in when Semua or Studi Kasus opens */
+  .project-stage-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background-color: var(--project-band-bg);
+    background-image:
+      linear-gradient(to right, var(--project-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--project-grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(0, 0, 0, 0.48) 54px,
+      rgba(0, 0, 0, 1) 136px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(0, 0, 0, 0.48) 54px,
+      rgba(0, 0, 0, 1) 136px
+    );
+    transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .project-stage-grid.is-visible {
+    opacity: 1;
+  }
+
+  .project-catalog-top-veil {
+    opacity: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--project-band-bg) 88%, transparent) 0%,
+      color-mix(in srgb, var(--project-band-bg) 62%, transparent) 54%,
+      transparent 100%
+    );
+    backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 58%,
+      transparent 100%
+    );
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+  }
+
+  .project-catalog-top-veil.is-visible {
+    opacity: 1;
+  }
+
+  .project-wall-fade-left,
+  .project-wall-fade-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 15;
+    width: clamp(1.25rem, 3.5vw, 3.5rem);
+    pointer-events: none;
+  }
+
+  .project-wall-fade-left {
+    left: 0;
+    background: linear-gradient(to right, var(--project-band-bg) 0%, transparent 100%);
+  }
+
+  .project-wall-fade-right {
+    right: 0;
+    background: linear-gradient(to left, var(--project-band-bg) 0%, transparent 100%);
+  }
+
+  /* Choreographed "SELECTED PROJECTS" wordmark morphing from resting deck header to Navbar's top-center spot */
+  .project-heading-morph {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    opacity: 1;
+    transform-origin: center center;
+    transform: translate3d(
+        0,
+        max(4.4rem, calc(50dvh + 1.125rem - 20.75 * var(--proj-stage-fs))),
+        0
+      )
+      scale(1);
+    transition:
+      transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease;
+    will-change: transform, opacity;
+  }
+
+  .project-heading-morph.is-docked-top {
+    transform: translate3d(
+        0,
+        calc(36px - 0.48 * clamp(3.2rem, 9.6vw, 8.5rem)),
+        0
+      )
+      scale(0.195);
+  }
+
+  .project-heading-morph.is-swapped-out {
+    opacity: 0;
   }
 
   .project-showcase-frame {
     position: relative;
+    z-index: 2;
     width: 100%;
     height: 41.5em;
-    font-size: clamp(10.5px, min(1.02vw, 1.65dvh), 15.5px);
+    font-size: var(--proj-stage-fs);
+  }
+
+  .project-fan-layer {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.36s ease,
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .project-fan-layer.is-receded {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 16px, 0) scale(0.955);
+  }
+
+  .project-catalog-layer {
+    cursor: grab;
+    touch-action: none;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.36s ease,
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .project-catalog-enter {
+    animation: product-detail-slide-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: opacity, transform;
+  }
+
+  .project-catalog-layer.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .project-catalog-layer.is-detail-open {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+
+  /* Airy 3-per-row spacing for the 6-project infinite loop so a full cycle exceeds 1920px (zero duplicate cards on screen at once) */
+  .product-wall-canvas.project-wall-canvas-wide {
+    --wall-row-gap: clamp(11rem, 22vw, 25.5rem);
+    --wall-lower-shift: clamp(10.5rem, 16vw, 20rem);
   }
 
   .project-showcase-wordmark {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 1;
     margin: 0;
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
-    font-size: clamp(3.2rem, 9.6vw, 8.85rem);
+    font-size: clamp(3.2rem, 9.6vw, 8.5rem);
     font-weight: 700;
     line-height: 0.96;
     letter-spacing: -0.025em;
@@ -1667,49 +1843,20 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
 
   .project-fan-cover {
     position: relative;
-    aspect-ratio: 462 / 261;
-    border-radius: 3.15em;
+    aspect-ratio: 16 / 9;
+    border-radius: 2.15em;
     overflow: hidden;
     background: #0d1320;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  }
-
-  .project-fan-cover-bg,
-  .project-fan-cover-fallback {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-  }
-
-  .project-fan-cover-fallback {
-    background: var(--card-cover-grad);
-  }
-
-  .project-fan-cover-inset {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    padding: 0.9em 1.25em;
+    border: 1px solid rgba(20, 29, 46, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   }
 
   .project-fan-cover-shot {
     display: block;
-    max-width: 84%;
-    max-height: 86%;
-    width: auto;
-    height: auto;
-    border-radius: 1.15em;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: #0d0d11;
-    object-fit: contain;
-    box-shadow: 0 12px 28px -8px rgba(5, 10, 22, 0.52);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
     user-select: none;
     -webkit-user-drag: none;
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1736,10 +1883,11 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     flex: 1 1 0%;
     min-width: 0;
     margin: 0;
-    font-size: 1.52em;
+    font-family: var(--font-card-title);
+    font-size: 1.68em;
     font-weight: 700;
-    line-height: 1.24;
-    letter-spacing: -0.03em;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
     color: var(--card-ink);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -1959,8 +2107,20 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
       font-size: 16px;
     }
 
+    .project-heading-morph {
+      transform: translate3d(0, 4.75rem, 0) scale(1);
+    }
+
+    .project-heading-morph.is-docked-top {
+      transform: translate3d(
+          28px,
+          calc(34px - 0.48 * clamp(2.15rem, 11.4vw, 3.1rem)),
+          0
+        )
+        scale(0.45);
+    }
+
     .project-showcase-wordmark {
-      top: 0.35rem;
       font-size: clamp(2.15rem, 11.4vw, 3.1rem);
     }
 
