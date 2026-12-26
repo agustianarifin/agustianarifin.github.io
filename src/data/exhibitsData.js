@@ -38,6 +38,79 @@ export const CURATOR_PROFILE = {
   ],
 };
 
+export const ABOUT_EDUCATION = [
+  {
+    id: 'edu-uad',
+    period: 'S1',
+    institution: 'UNIVERSITAS AHMAD DAHLAN',
+    program: 'Informatika · Rekayasa Perangkat Lunak & Pengembangan Web',
+  },
+  {
+    id: 'edu-pub',
+    period: '2024',
+    institution: 'JURNAL DINAMISIA (VOL. 8 NO. 5)',
+    program: 'Co-Author · Digitalisasi Sistem Akuntansi Koperasi Berbasis Web',
+  },
+];
+
+// Private work experience safely preserved while hidden/locked publicly.
+export const PRIVATE_ABOUT_EXPERIENCE = [
+  {
+    id: 'exp-razen',
+    period: '11/2024',
+    company: 'PT RAZEN TEKNOLOGI INDONESIA',
+    role: 'Full-Stack Web Developer',
+    bullets: [
+      'Mengembangkan sistem informasi skala produksi menggunakan Laravel 13, Inertia.js v3, React 19, dan TypeScript.',
+      'Membangun modul pemetaan Leaflet GIS, generator dokumen PDF/QR, serta arsitektur modular 21 package internal.',
+    ],
+  },
+  {
+    id: 'exp-koperasi',
+    period: '07/2023',
+    company: 'KOPERASI BANK DIFABEL YOGYAKARTA',
+    role: 'Full-Stack Web Developer',
+    bullets: [
+      'Merancang sistem informasi akuntansi & simpan pinjam berbasis Laravel + RBAC pengganti pembukuan manual.',
+      'Mengoptimalkan relasi Eloquent ORM untuk laporan arus kas dan jurnal transaksi koperasi.',
+    ],
+  },
+  {
+    id: 'exp-ifusion',
+    period: '03/2024',
+    company: 'CV. IFUSION TECH',
+    role: 'Back-End Web Developer',
+    bullets: [
+      'Mengembangkan layanan RESTful API Laravel untuk integrasi aplikasi frontend dan pertukaran data terstruktur.',
+      'Memangkas waktu respons endpoint API hingga 25% lewat optimasi indeks tabel dan eager loading.',
+    ],
+  },
+];
+
+// Active Experience list intentionally locked/empty while private projects remain hidden.
+export const ABOUT_EXPERIENCE = [];
+
+export const ABOUT_CORE_SKILLS = ['UI/UX', 'Design', 'Agentic Coding'];
+
+export const ABOUT_DETAIL_SKILL_PILLS = [
+  'UI/UX',
+  'Design',
+  'Agentic Coding',
+  'Full-Stack Web',
+  'RESTful API',
+  'GIS Mapping',
+];
+
+export const ABOUT_FEATURED_STACK = [
+  { id: 'laravel', name: 'Laravel', icon: 'laravel', color: '#FF2D20' },
+  { id: 'react', name: 'React', icon: 'react', color: '#087EA4' },
+  { id: 'typescript', name: 'TypeScript', icon: 'typescript', color: '#3178C6' },
+  { id: 'tailwindcss', name: 'Tailwind CSS', icon: 'tailwindcss', color: '#0284C7' },
+  { id: 'postgresql', name: 'PostgreSQL', icon: 'postgresql', color: '#3358CC' },
+  { id: 'antigravity', name: 'Antigravity', icon: 'antigravity', color: '#2563eb' },
+  { id: 'gemini', name: 'Gemini', icon: 'gemini', color: '#6366f1' },
+];
+
 export const SKILL_CATEGORIES = [
   {
     category: 'Languages',
@@ -73,18 +146,18 @@ export const SKILL_CATEGORIES = [
     ],
   },
   {
-    category: 'Data & Tools',
+    category: 'AI & Tools',
     items: [
+      { id: 'antigravity', name: 'Antigravity', detail: 'Agentic IDE', icon: 'antigravity', color: '#2563eb' },
+      { id: 'gemini', name: 'Gemini', detail: 'Multimodal AI', icon: 'gemini', color: '#6366f1' },
       { id: 'mysql', name: 'MySQL', detail: 'Relational DB', icon: 'mysql', color: '#4479A1' },
       { id: 'postgresql', name: 'PostgreSQL', detail: 'Relational DB', icon: 'postgresql', color: '#3358CC' },
       { id: 'redis', name: 'Redis', detail: 'Cache & Queue', icon: 'redis', color: '#DC2626' },
       { id: 'sqlite', name: 'SQLite', detail: 'Embedded DB', icon: 'sqlite', color: '#003B57' },
-      { id: 'payment', name: 'Payment Gateway', detail: 'Duitku & BIFAST', icon: 'payment', color: '#0f172a' },
-      { id: 'whatsapp', name: 'WhatsApp Gateway', detail: 'Notifications', icon: 'whatsapp', color: '#15803D' },
-      { id: 'pest', name: 'Pest PHP & Larastan', detail: 'Testing & Analysis', icon: 'pest', color: '#7E22CE' },
       { id: 'git', name: 'Git', detail: 'Version Control', icon: 'git', color: '#E03124' },
       { id: 'github', name: 'GitHub', detail: 'Collaboration & CI', icon: 'github', color: '#181717' },
       { id: 'vite', name: 'Vite', detail: 'Frontend Build', icon: 'vite', color: '#6D28D9' },
+      { id: 'pest', name: 'Pest PHP & Larastan', detail: 'Testing & Analysis', icon: 'pest', color: '#7E22CE' },
     ],
   },
 ];

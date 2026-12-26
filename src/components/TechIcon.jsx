@@ -93,6 +93,8 @@ const DARK_ICON_COLORS = {
   chartjs: '#fb7185',
   pdf: '#f87171',
   spreadsheet: '#4ade80',
+  antigravity: '#7cd7ed',
+  gemini: '#a5b4fc',
 };
 
 const LABEL_ICON_MATCHERS = [
@@ -223,6 +225,62 @@ function CustomTechGlyph({ name, size, style }) {
           <path d="M3 9.5h18" />
           <path d="M3 14.5h18" />
           <path d="M9.5 4v16" />
+        </svg>
+      );
+    case 'gemini':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className="shrink-0"
+        >
+          <defs>
+            <linearGradient id="tech-gemini-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="50%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#c084fc" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M12 2.2C12.7 7.6 16.4 11.3 21.8 12C16.4 12.7 12.7 16.4 12 21.8C11.3 16.4 7.6 12.7 2.2 12C7.6 11.3 11.3 7.6 12 2.2Z"
+            fill="url(#tech-gemini-grad)"
+          />
+        </svg>
+      );
+    case 'antigravity':
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className="shrink-0"
+        >
+          <defs>
+            <linearGradient id="tech-agy-grad" x1="3" y1="20" x2="21" y2="4" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#2563eb" />
+              <stop offset="52%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#a855f7" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M5.4 19.6C7.6 13.8 9.9 7.8 12 4.2C14.1 7.8 16.4 13.8 18.6 19.6"
+            stroke="url(#tech-agy-grad)"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M7.6 14.9C10.5 13.5 13.5 13.5 16.4 14.9"
+            stroke="url(#tech-agy-grad)"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="4.4" r="1.7" fill="#7cd7ed" />
         </svg>
       );
     default:

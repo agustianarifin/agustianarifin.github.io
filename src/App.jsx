@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import AboutDetailPage from './components/AboutDetailPage';
 import AboutSection from './components/AboutSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
@@ -114,9 +113,8 @@ export default function App() {
     bgReadyResolveRef.current?.();
   }, []);
 
-  // Full-page "Selengkapnya" overlay for #about (horizontal slide smooth ease-in-out)
-  const [expandedSection, setExpandedSection] = useState(null);
-  // In-place choreographed expanded unlimited loops for #project & #product (no page slide)
+  // In-place choreographed detail/expanded views for #about, #project & #product (unified top-bar morph)
+  const [isAboutDetailOpen, setIsAboutDetailOpen] = useState(false);
   const [isProjectCatalogOpen, setIsProjectCatalogOpen] = useState(false);
   const [isProductCatalogOpen, setIsProductCatalogOpen] = useState(false);
 
@@ -127,19 +125,16 @@ export default function App() {
   const isProjectStageExpanded = Boolean(isProjectCatalogOpen || selectedProject);
   const isProductStageExpanded = Boolean(isProductCatalogOpen || selectedProduct);
   const isStageOverlayOpen = Boolean(
-    isProjectStageExpanded || isProductStageExpanded
+    isAboutDetailOpen || isProjectStageExpanded || isProductStageExpanded
   );
 
   const holoBgRef = useRef(null);
   const contactBgRef = useRef(null);
-  const sectionTriggerRef = useRef(null);
   const isTransitioningRef = useRef(false);
 
   const isDark = theme === 'dark';
   const isWelcomeVisible = welcomeStatus !== 'closed';
-  const isAnyOverlayOpen = Boolean(
-    isWelcomeVisible || expandedSection || isStageOverlayOpen
-  );
+  const isAnyOverlayOpen = Boolean(isWelcomeVisible || isStageOverlayOpen);
 
   const {
     reducedMotion,
@@ -195,10 +190,10 @@ export default function App() {
   useEffect(() => {
     if (welcomeStatus !== 'closed' || isStageOverlayOpen) {
       document.documentElement.style.overflow = 'hidden';
-    } else if (!expandedSection) {
+    } else {
       document.documentElement.style.overflow = '';
     }
-  }, [welcomeStatus, expandedSection, isStageOverlayOpen]);
+  }, [welcomeStatus, isStageOverlayOpen]);
 
   useEffect(() => {
     return () => {
@@ -264,147 +259,6 @@ export default function App() {
     });
   }, [theme, reducedMotion]);
 
-  // Smooth horizontal slide ease-in-out to open a menu's dedicated "Selengkapnya" page
-  const openSectionDetail = useCallback(
-    (sectionId) => {
-      if (isTransitioningRef.current) return;
-      if (document.activeElement instanceof HTMLElement) {
-        sectionTriggerRef.current = document.activeElement;
-      }
-
-      const applyState = () => {
-        document.documentElement.style.overflow = 'hidden';
-        setExpandedSection(sectionId);
-      };
-
-      if (reducedMotion || typeof document.startViewTransition !== 'function') {
-        applyState();
-        return;
-      }
-
-      isTransitioningRef.current = true;
-      const root = document.documentElement;
-      root.dataset.vt = 'slide-open';
-
-      const transition = document.startViewTransition(() => {
-        flushSync(applyState);
-      });
-
-      transition.ready
-        .then(() => {
-          root.animate(
-            {
-              transform: ['translate3d(100%, 0, 0)', 'translate3d(0, 0, 0)'],
-            },
-            {
-              duration: 460,
-              easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-              fill: 'both',
-              pseudoElement: '::view-transition-new(root)',
-            }
-          );
-          root.animate(
-            {
-              transform: ['translate3d(0, 0, 0)', 'translate3d(-12%, 0, 0)'],
-              opacity: [1, 0.72],
-            },
-            {
-              duration: 460,
-              easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-              fill: 'both',
-              pseudoElement: '::view-transition-old(root)',
-            }
-          );
-        })
-        .catch(() => {});
-
-      transition.finished.finally(() => {
-        if (root.dataset.vt === 'slide-open') {
-          delete root.dataset.vt;
-        }
-        isTransitioningRef.current = false;
-      });
-    },
-    [reducedMotion]
-  );
-
-  // Smooth reverse horizontal slide ease-in-out to close "Selengkapnya" page
-  const closeSectionDetail = useCallback(
-    (nextActiveSection = null) => {
-      if (isTransitioningRef.current) return;
-
-      const clearState = () => {
-        document.documentElement.style.overflow = '';
-        setExpandedSection(null);
-        if (nextActiveSection) {
-          const targetEl = document.getElementById(nextActiveSection);
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
-          }
-          window.history.replaceState(null, '', `#${nextActiveSection}`);
-        }
-      };
-
-      if (reducedMotion || typeof document.startViewTransition !== 'function') {
-        clearState();
-        if (!nextActiveSection) {
-          window.requestAnimationFrame(() =>
-            sectionTriggerRef.current?.focus?.({ preventScroll: true })
-          );
-        }
-        return;
-      }
-
-      isTransitioningRef.current = true;
-      const root = document.documentElement;
-      root.dataset.vt = 'slide-close';
-
-      const transition = document.startViewTransition(() => {
-        flushSync(clearState);
-        holoBgRef.current?.renderNow?.();
-      });
-
-      transition.ready
-        .then(() => {
-          root.animate(
-            {
-              transform: ['translate3d(0, 0, 0)', 'translate3d(100%, 0, 0)'],
-            },
-            {
-              duration: 440,
-              easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-              fill: 'both',
-              pseudoElement: '::view-transition-old(root)',
-            }
-          );
-          root.animate(
-            {
-              transform: ['translate3d(-12%, 0, 0)', 'translate3d(0, 0, 0)'],
-              opacity: [0.72, 1],
-            },
-            {
-              duration: 440,
-              easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-              fill: 'both',
-              pseudoElement: '::view-transition-new(root)',
-            }
-          );
-        })
-        .catch(() => {});
-
-      transition.finished.finally(() => {
-        if (root.dataset.vt === 'slide-close') {
-          delete root.dataset.vt;
-        }
-        isTransitioningRef.current = false;
-        if (!nextActiveSection) {
-          sectionTriggerRef.current?.focus?.({ preventScroll: true });
-        }
-      });
-    },
-    [reducedMotion]
-  );
-
   const handleOpenProject = useCallback((project) => {
     setSelectedProject(project);
   }, []);
@@ -448,16 +302,18 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onNavigate={(sectionId, event) => {
           if (isStageOverlayOpen) {
+            const stayedOnAbout = isAboutDetailOpen && sectionId === 'about';
             const stayedOnProject =
               isProjectStageExpanded && sectionId === 'project';
             const stayedOnProduct =
               isProductStageExpanded && sectionId === 'product';
+            setIsAboutDetailOpen(false);
             setSelectedProject(null);
             setIsProjectCatalogOpen(false);
             setSelectedProduct(null);
             setIsProductCatalogOpen(false);
             document.documentElement.style.overflow = '';
-            if (stayedOnProject || stayedOnProduct) return;
+            if (stayedOnAbout || stayedOnProject || stayedOnProduct) return;
             window.requestAnimationFrame(() => {
               scrollToSection(sectionId, event);
             });
@@ -485,7 +341,12 @@ export default function App() {
         >
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
             <AboutSection
-              onOpenDetail={() => openSectionDetail('about')}
+              profile={CURATOR_PROFILE}
+              skillCategories={SKILL_CATEGORIES}
+              reducedMotion={reducedMotion}
+              isDetailOpen={isAboutDetailOpen}
+              onOpenDetail={() => setIsAboutDetailOpen(true)}
+              onCloseDetail={() => setIsAboutDetailOpen(false)}
             />
           </div>
 
@@ -559,17 +420,6 @@ export default function App() {
           <path d="m18 15-6-6-6 6" />
         </svg>
       </button>
-
-      {/* Dedicated Full-Page "Selengkapnya" View for #about (Horizontal Slide Smooth Ease-In-Out) */}
-      {expandedSection === 'about' ? (
-        <AboutDetailPage
-          profile={CURATOR_PROFILE}
-          skillCategories={SKILL_CATEGORIES}
-          theme={theme}
-          onClose={() => closeSectionDetail()}
-          onNavigateSection={(nextId) => closeSectionDetail(nextId)}
-        />
-      ) : null}
       </div>
 
       {isWelcomeVisible ? (
