@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Portofolio Agustian Arifin, Full-Stack Web Developer berbasis di Yogyakarta. Pengembangan aplikasi web skala produksi dengan Laravel, React, TypeScript, Inertia.js, sistem GIS, dan produk aset digital Nifirart."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Agustian Arifin | Full-Stack Web Developer" />
+    <meta
+      property="og:description"
+      content="Full-Stack Web Developer berbasis di Yogyakarta. Sistem produksi Laravel, React, TypeScript, Inertia.js, Leaflet GIS, CBT modular, dan katalog aset digital."
+    />
+    <meta name="theme-color" content="#f2f4fe" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/assets/holo-caustic-light.webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/assets/holo-caustic-dark.webp"
+    />
+    <title>Agustian Arifin | Full-Stack Web Developer</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          var forceWelcome = /[?&]welcome=1(?:&|$)/.test(window.location.search);
+          var hasEntered =
+            !forceWelcome &&
+            localStorage.getItem('portfolio-welcome-entered') === '1';
+          document.documentElement.style.backgroundColor = hasEntered
+            ? theme === 'dark'
+              ? '#0d1522'
+              : '#f2f4fe'
+            : '#ffffff';
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700;800&family=Mulish:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-DA9z5oXo.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/three-bZAztLfs.js">
+    <link rel="modulepreload" crossorigin href="/assets/motion-CunjM523.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DgSHT6Ze.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

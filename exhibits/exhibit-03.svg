@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" fill="none">
+  <rect width="800" height="520" fill="#0D0D11" />
+  <rect x="24" y="24" width="752" height="472" stroke="#E5C158" stroke-opacity="0.35" stroke-width="1.5" />
+  <rect x="48" y="48" width="704" height="44" fill="#15151C" stroke="#E5C158" stroke-opacity="0.3" />
+  <text x="68" y="75" fill="#F5F2EB" font-family="monospace" font-size="13" letter-spacing="1.5">BIMBEL ONLINE LADIDA // MODULAR CBT, DUITKU &amp; AFFILIATE</text>
+  <text x="605" y="75" fill="#E5C158" font-family="monospace" font-size="12">21 MODULAR PKGS</text>
+
+  <!-- Left Modular Packages Board -->
+  <rect x="48" y="114" width="336" height="270" fill="#13131B" stroke="#E5C158" stroke-opacity="0.4" />
+  <text x="70" y="144" fill="#E5C158" font-family="monospace" font-size="11">ARSITEKTUR KOMPONEN MODULAR (RAZEN/*)</text>
+  <rect x="70" y="164" width="292" height="56" fill="#181822" stroke="#C4BEB2" stroke-opacity="0.25" />
+  <text x="86" y="188" fill="#F5F2EB" font-family="sans-serif" font-size="14" font-weight="bold">Mesin Tryout CBT &amp; Perankingan</text>
+  <text x="86" y="208" fill="#C4BEB2" font-family="monospace" font-size="11">razen/quiz + razen/quiz-attempt + Timer Guard</text>
+
+  <rect x="70" y="234" width="292" height="56" fill="#181822" stroke="#C4BEB2" stroke-opacity="0.25" />
+  <text x="86" y="258" fill="#F5F2EB" font-family="sans-serif" font-size="14" font-weight="bold">Bundel Kelas, Keranjang &amp; Afiliasi</text>
+  <text x="86" y="278" fill="#C4BEB2" font-family="monospace" font-size="11">razen/bundle + razen/cart + razen/affiliate</text>
+
+  <rect x="70" y="304" width="292" height="56" fill="#181822" stroke="#E5C158" stroke-opacity="0.5" />
+  <text x="86" y="328" fill="#E5C158" font-family="sans-serif" font-size="14" font-weight="bold">Max Device Lockshield Protection</text>
+  <text x="86" y="348" fill="#F5F2EB" font-family="monospace" font-size="11">Pembatasan sesi perangkat aktif per akun siswa</text>
+
+  <!-- Right Payment & Disbursement Pipeline -->
+  <rect x="408" y="114" width="344" height="270" fill="#13131B" stroke="#C4BEB2" stroke-opacity="0.3" />
+  <text x="430" y="144" fill="#E5C158" font-family="monospace" font-size="11">KLIRING PEMBAYARAN &amp; DISBURSEMENT KOMISI</text>
+  <polyline points="430,220 470,220 490,175 510,250 530,170 555,235 575,210 620,210 640,175 660,240 685,210 725,210" stroke="#E5C158" stroke-width="2.5" fill="none" />
+  <rect x="430" y="285" width="144" height="72" fill="#181822" stroke="#E5C158" stroke-opacity="0.35" />
+  <text x="444" y="315" fill="#F5F2EB" font-family="sans-serif" font-size="13" font-weight="bold">Duitku Callback</text>
+  <text x="444" y="338" fill="#C4BEB2" font-family="monospace" font-size="11">SHA-256 Signature</text>
+
+  <rect x="588" y="285" width="144" height="72" fill="#181822" stroke="#E5C158" stroke-opacity="0.35" />
+  <text x="602" y="315" fill="#F5F2EB" font-family="sans-serif" font-size="13" font-weight="bold">BIFAST Clearing</text>
+  <text x="602" y="338" fill="#C4BEB2" font-family="monospace" font-size="11">Auto-Disbursement</text>
+
+  <rect x="48" y="408" width="704" height="64" fill="#13131A" stroke="#E5C158" stroke-opacity="0.28" />
+  <text x="70" y="445" fill="#F5F2EB" font-family="monospace" font-size="12">STACK: Laravel 11 | 21 Modular Packages | Duitku API | Alpine.js 3 | Tailwind CSS | MySQL</text>
+</svg>

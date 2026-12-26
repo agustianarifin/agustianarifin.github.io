@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none">
+  <defs>
+    <pattern id="grid-hidden" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" stroke="#d7c1e8" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+    <radialGradient id="glow-hidden-1" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#d7c1e8" stop-opacity="0.14" />
+      <stop offset="65%" stop-color="#a5e4f3" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#0b111d" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="card-stroke-hidden" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d7c1e8" stop-opacity="0.44" />
+      <stop offset="100%" stop-color="#a5e4f3" stop-opacity="0.34" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="#0b111d" />
+  <rect width="1200" height="675" fill="url(#grid-hidden)" />
+  <rect width="1200" height="675" fill="url(#glow-hidden-1)" />
+
+  <!-- Minimalist Sealed Archive Card -->
+  <rect x="300" y="168" width="600" height="339" rx="28" fill="#141c2e" fill-opacity="0.88" stroke="url(#card-stroke-hidden)" stroke-width="1.5" />
+
+  <!-- Minimalist Eye-Off (Hidden) Icon -->
+  <g transform="translate(566, 224)">
+    <rect x="0" y="0" width="68" height="68" rx="20" fill="#d7c1e8" fill-opacity="0.11" stroke="#d7c1e8" stroke-opacity="0.34" stroke-width="1.4" />
+    <path d="M19 34s6-10 15-10 15 10 15 10-6 10-15 10-15-10-15-10Z" stroke="#eef2fc" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round" />
+    <circle cx="34" cy="34" r="4" stroke="#eef2fc" stroke-opacity="0.72" stroke-width="2" />
+    <line x1="21" y1="21" x2="47" y2="47" stroke="#d7c1e8" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+
+  <text x="600" y="344" text-anchor="middle" fill="#eef2fc" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="2.2">HIDDEN ARCHIVE</text>
+  <text x="600" y="382" text-anchor="middle" fill="#9fb0c9" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="400">Dokumentasi, kode sumber, dan demo asli sedang tidak dipublikasikan.</text>
+
+  <rect x="506" y="416" width="188" height="34" rx="17" fill="#eef2fc" fill-opacity="0.05" stroke="#d7c1e8" stroke-opacity="0.28" stroke-width="1" />
+  <text x="600" y="438" text-anchor="middle" fill="#d7c1e8" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.2">CONTENT HIDDEN</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none">
+  <defs>
+    <pattern id="grid-blank" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" stroke="#b9cbf2" stroke-opacity="0.065" stroke-width="1" />
+    </pattern>
+    <radialGradient id="glow-blank-1" cx="72%" cy="22%" r="54%">
+      <stop offset="0%" stop-color="#b9cbf2" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0d1424" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-blank-2" cx="25%" cy="80%" r="52%">
+      <stop offset="0%" stop-color="#b6ebd9" stop-opacity="0.13" />
+      <stop offset="100%" stop-color="#0d1424" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="frame-stroke-blank" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b9cbf2" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#b6ebd9" stop-opacity="0.32" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="#0d1424" />
+  <rect width="1200" height="675" fill="url(#grid-blank)" />
+  <rect width="1200" height="675" fill="url(#glow-blank-1)" />
+  <rect width="1200" height="675" fill="url(#glow-blank-2)" />
+
+  <!-- Minimalist Empty Browser Wireframe -->
+  <rect x="210" y="112" width="780" height="451" rx="24" fill="#131e33" fill-opacity="0.82" stroke="url(#frame-stroke-blank)" stroke-width="1.5" />
+  <line x1="210" y1="164" x2="990" y2="164" stroke="#b9cbf2" stroke-opacity="0.18" stroke-width="1.2" />
+  <circle cx="242" cy="138" r="5" fill="#b9cbf2" fill-opacity="0.32" />
+  <circle cx="262" cy="138" r="5" fill="#b9cbf2" fill-opacity="0.22" />
+  <circle cx="282" cy="138" r="5" fill="#b9cbf2" fill-opacity="0.14" />
+  <rect x="460" y="128" width="280" height="20" rx="10" fill="#eef2fc" fill-opacity="0.05" stroke="#b9cbf2" stroke-opacity="0.15" stroke-width="1" />
+
+  <!-- Empty Inner Placeholder Dropzone -->
+  <rect x="248" y="198" width="704" height="330" rx="18" fill="#0c1322" fill-opacity="0.65" stroke="#b9cbf2" stroke-opacity="0.22" stroke-width="1.4" stroke-dasharray="9 9" />
+
+  <!-- Simple Empty Frame Icon -->
+  <g transform="translate(566, 256)">
+    <rect x="0" y="0" width="68" height="68" rx="20" fill="#b9cbf2" fill-opacity="0.10" stroke="#b9cbf2" stroke-opacity="0.32" stroke-width="1.4" />
+    <rect x="19" y="21" width="30" height="26" rx="5" stroke="#eef2fc" stroke-width="2" stroke-dasharray="4 3" />
+    <line x1="24" y1="44" x2="44" y2="24" stroke="#b6ebd9" stroke-width="2.1" stroke-linecap="round" />
+  </g>
+
+  <text x="600" y="374" text-anchor="middle" fill="#eef2fc" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="2">EMPTY PROJECT SLOT</text>
+  <text x="600" y="410" text-anchor="middle" fill="#9fb0c9" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="400">Belum ada tampilan antarmuka publik yang dipasang di ruang ini.</text>
+
+  <rect x="496" y="444" width="208" height="34" rx="17" fill="#eef2fc" fill-opacity="0.05" stroke="#b6ebd9" stroke-opacity="0.26" stroke-width="1" />
+  <text x="600" y="466" text-anchor="middle" fill="#b6ebd9" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.2">WAITING FOR RELEASE</text>
+</svg>
