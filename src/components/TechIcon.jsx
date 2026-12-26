@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   siAlpinedotjs,
   siChartdotjs,
@@ -6,6 +6,7 @@ import {
   siCss,
   siGit,
   siGithub,
+  siGooglegemini,
   siHtml5,
   siInertia,
   siJavascript,
@@ -132,6 +133,8 @@ const LABEL_ICON_MATCHERS = [
   { test: /vite/i, icon: 'vite', color: '#6D28D9' },
   { test: /html/i, icon: 'html5', color: '#E34F26' },
   { test: /css/i, icon: 'css', color: '#663399' },
+  { test: /antigravity/i, icon: 'antigravity', color: '#4285F4' },
+  { test: /gemini/i, icon: 'gemini', color: '#4285F4' },
   { test: /\bphp\b/i, icon: 'php', color: '#777BB4' },
 ];
 
@@ -145,6 +148,7 @@ export function resolveTechMeta(label) {
 }
 
 function CustomTechGlyph({ name, size, style }) {
+  const uid = useId().replace(/:/g, '');
   const shared = {
     width: size,
     height: size,
@@ -227,7 +231,12 @@ function CustomTechGlyph({ name, size, style }) {
           <path d="M9.5 4v16" />
         </svg>
       );
-    case 'gemini':
+    case 'gemini': {
+      const clipId = `gem-clip-${uid}`;
+      const redId = `gem-red-${uid}`;
+      const yellowId = `gem-yellow-${uid}`;
+      const greenId = `gem-green-${uid}`;
+      const blueId = `gem-blue-${uid}`;
       return (
         <svg
           width={size}
@@ -238,50 +247,54 @@ function CustomTechGlyph({ name, size, style }) {
           className="shrink-0"
         >
           <defs>
-            <linearGradient id="tech-gemini-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="50%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#c084fc" />
-            </linearGradient>
+            <clipPath id={clipId}>
+              <path d={siGooglegemini.path} />
+            </clipPath>
+            <radialGradient id={blueId} cx="78%" cy="52%" r="64%">
+              <stop offset="0%" stopColor="#3186FF" />
+              <stop offset="65%" stopColor="#4285F4" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#4285F4" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={redId} cx="50%" cy="14%" r="58%">
+              <stop offset="0%" stopColor="#EA4335" />
+              <stop offset="55%" stopColor="#F25C54" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#EA4335" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={yellowId} cx="14%" cy="50%" r="58%">
+              <stop offset="0%" stopColor="#FBBC04" />
+              <stop offset="58%" stopColor="#FCD34D" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#FBBC04" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={greenId} cx="46%" cy="86%" r="58%">
+              <stop offset="0%" stopColor="#34A853" />
+              <stop offset="55%" stopColor="#34A853" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#34A853" stopOpacity="0" />
+            </radialGradient>
           </defs>
-          <path
-            d="M12 2.2C12.7 7.6 16.4 11.3 21.8 12C16.4 12.7 12.7 16.4 12 21.8C11.3 16.4 7.6 12.7 2.2 12C7.6 11.3 11.3 7.6 12 2.2Z"
-            fill="url(#tech-gemini-grad)"
-          />
+          <g clipPath={`url(#${clipId})`}>
+            <rect width="24" height="24" fill="#4285F4" />
+            <rect width="24" height="24" fill={`url(#${greenId})`} />
+            <rect width="24" height="24" fill={`url(#${yellowId})`} />
+            <rect width="24" height="24" fill={`url(#${redId})`} />
+            <rect width="24" height="24" fill={`url(#${blueId})`} />
+          </g>
         </svg>
       );
+    }
     case 'antigravity':
       return (
-        <svg
+        <img
+          src="/images/icons/antigravity-logo.webp"
+          alt=""
+          aria-hidden="true"
           width={size}
           height={size}
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-          className="shrink-0"
-        >
-          <defs>
-            <linearGradient id="tech-agy-grad" x1="3" y1="20" x2="21" y2="4" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#2563eb" />
-              <stop offset="52%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#a855f7" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M5.4 19.6C7.6 13.8 9.9 7.8 12 4.2C14.1 7.8 16.4 13.8 18.6 19.6"
-            stroke="url(#tech-agy-grad)"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M7.6 14.9C10.5 13.5 13.5 13.5 16.4 14.9"
-            stroke="url(#tech-agy-grad)"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <circle cx="12" cy="4.4" r="1.7" fill="#7cd7ed" />
-        </svg>
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          className="block shrink-0 object-contain select-none"
+          style={{ width: size, height: size }}
+        />
       );
     default:
       return null;

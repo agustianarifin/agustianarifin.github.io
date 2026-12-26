@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ABOUT_CORE_SKILLS,
   ABOUT_DETAIL_SKILL_PILLS,
   ABOUT_EDUCATION,
-  ABOUT_EXPERIENCE,
   ABOUT_FEATURED_STACK,
 } from '../data/exhibitsData';
 import TechIcon from './TechIcon';
@@ -98,279 +97,223 @@ function CloseXGlyph() {
   );
 }
 
+// Deterministic organic paper imperfections for the 4x5 Sticky-Note Portrait Mosaic (20 square tiles)
+const STICKY_MOSAIC_TILES = [
+  // Row 0
+  { id: '0-0', r: 0, c: 0, rot: -1.1, curl: 6, dx: -1, dy: 0, note: 'Yogyakarta', notePos: 'top-left' },
+  { id: '0-1', r: 0, c: 1, rot: 0.7, curl: 4, dx: 0, dy: 1 },
+  { id: '0-2', r: 0, c: 2, rot: -0.6, curl: 5, dx: 1, dy: -1 },
+  { id: '0-3', r: 0, c: 3, rot: 1.2, curl: 7, dx: 0, dy: 0 },
+  // Row 1
+  { id: '1-0', r: 1, c: 0, rot: 0.8, curl: 5, dx: -1, dy: 0 },
+  { id: '1-1', r: 1, c: 1, rot: -0.5, curl: 6, dx: 0, dy: 0 },
+  { id: '1-2', r: 1, c: 2, rot: 0.9, curl: 7, dx: 1, dy: 0 },
+  { id: '1-3', r: 1, c: 3, rot: -0.9, curl: 5, dx: 0, dy: 1, note: 'clean code', notePos: 'top-right' },
+  // Row 2
+  { id: '2-0', r: 2, c: 0, rot: -0.8, curl: 8, dx: 0, dy: 0 },
+  { id: '2-1', r: 2, c: 1, rot: 0.5, curl: 4, dx: -1, dy: 1 },
+  { id: '2-2', r: 2, c: 2, rot: -0.7, curl: 6, dx: 0, dy: 0 },
+  { id: '2-3', r: 2, c: 3, rot: 1.0, curl: 7, dx: 1, dy: -1 },
+  // Row 3
+  { id: '3-0', r: 3, c: 0, rot: 0.9, curl: 6, dx: -1, dy: 1 },
+  { id: '3-1', r: 3, c: 1, rot: -0.6, curl: 7, dx: 0, dy: 0 },
+  { id: '3-2', r: 3, c: 2, rot: 0.8, curl: 5, dx: 1, dy: 0 },
+  { id: '3-3', r: 3, c: 3, rot: -1.1, curl: 8, dx: 0, dy: 1 },
+  // Row 4
+  { id: '4-0', r: 4, c: 0, rot: -0.9, curl: 7, dx: 0, dy: 0 },
+  { id: '4-1', r: 4, c: 1, rot: 0.6, curl: 6, dx: -1, dy: 0, note: 'agstnarifin', notePos: 'bottom-center', lightInk: true },
+  { id: '4-2', r: 4, c: 2, rot: -0.7, curl: 8, dx: 1, dy: -1 },
+  { id: '4-3', r: 4, c: 3, rot: 1.1, curl: 6, dx: 0, dy: 0 },
+];
+
 /**
- * Interactive Hanging Lanyard ID Card for the In-Place About Detail View (saved Kenza Karly blueprint):
- * - Drag horizontally to swing with spring-damped pendulum physics
- * - Tap/click (or Enter/Space) to flip smoothly in 3D to the contact/info back face
- * - Strictly photo + name on front (no ID or barcode), harmonized to Holo Glass Caustic Light & Dark
+ * Interactive Tactile Sticky-Note Portrait Mosaic for Detail About Me:
+ * - Replaces the lanyard card with an artistic 4x5 curled sticky-note mosaic built from Agustian's real portrait
+ * - Every portrait tile gently peels up on hover or click/tap
+ * - Floating handwritten archival sticky notes around the perimeter filter the Stack Explorer or reset peeled tiles
  */
-function DetailHangingLanyardCard({ profile, reducedMotion = false }) {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
+function DetailStickyPortraitMosaic({ onSelectStackTab, activeTab }) {
+  const [peeledIds, setPeeledIds] = useState(() => new Set());
 
-  const swingPivotRef = useRef(null);
-  const angleRef = useRef(0);
-  const velRef = useRef(0);
-  const targetRef = useRef(0);
-  const rafRef = useRef(0);
-  const lastTimeRef = useRef(0);
-  const dragRef = useRef({
-    active: false,
-    moved: false,
-    startX: 0,
-    lastX: 0,
-  });
-
-  const applyAngle = useCallback((deg) => {
-    if (swingPivotRef.current) {
-      swingPivotRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
-    }
-  }, []);
-
-  const startSwingLoop = useCallback(() => {
-    if (rafRef.current) return;
-    lastTimeRef.current = performance.now();
-
-    const tick = (now) => {
-      const dt = Math.min(0.04, Math.max(0.001, (now - lastTimeRef.current) / 1000));
-      lastTimeRef.current = now;
-
-      const stiffness = dragRef.current.active ? 160 : 48;
-      const damping = dragRef.current.active ? 18 : 4.2;
-
-      const force = (targetRef.current - angleRef.current) * stiffness - velRef.current * damping;
-      velRef.current += force * dt;
-      angleRef.current += velRef.current * dt;
-      applyAngle(angleRef.current);
-
-      if (
-        !dragRef.current.active &&
-        Math.abs(angleRef.current - targetRef.current) < 0.04 &&
-        Math.abs(velRef.current) < 0.12
-      ) {
-        angleRef.current = targetRef.current;
-        velRef.current = 0;
-        applyAngle(angleRef.current);
-        rafRef.current = 0;
-        return;
-      }
-
-      rafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
-  }, [applyAngle]);
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  const handlePointerDown = (event) => {
-    if (event.button !== 0 && event.pointerType === 'mouse') return;
-    dragRef.current = {
-      active: true,
-      moved: false,
-      startX: event.clientX,
-      lastX: event.clientX,
-    };
-    setIsDragging(true);
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // Ignore synthetic capture failures
-    }
+  const toggleTile = (id) => {
+    setPeeledIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
-
-  const handlePointerMove = (event) => {
-    const drag = dragRef.current;
-    if (!drag.active || reducedMotion) return;
-    const dx = event.clientX - drag.lastX;
-    drag.lastX = event.clientX;
-    if (!drag.moved && Math.abs(event.clientX - drag.startX) > 6) {
-      drag.moved = true;
-    }
-    if (drag.moved) {
-      // Dragging card right tilts pendulum counter-clockwise naturally around top anchor
-      const totalDx = event.clientX - drag.startX;
-      targetRef.current = Math.max(-24, Math.min(24, -totalDx * 0.14));
-      velRef.current -= dx * 0.35;
-      startSwingLoop();
-    }
-  };
-
-  const handlePointerUp = (event) => {
-    const drag = dragRef.current;
-    if (!drag.active) return;
-    const wasTap = !drag.moved;
-    drag.active = false;
-    setIsDragging(false);
-    targetRef.current = 0;
-    if (!reducedMotion) {
-      startSwingLoop();
-    }
-    try {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    } catch {
-      // Ignore release errors
-    }
-    if (wasTap) {
-      setIsFlipped((prev) => !prev);
-    }
-  };
-
-  const email = profile?.email || 'agstnarifin@gmail.com';
-  const location = profile?.location || 'Yogyakarta, Indonesia';
 
   return (
     <div
-      data-testid="about-detail-lanyard"
-      className="flex flex-col items-center select-none"
+      data-testid="about-detail-sticky-mosaic"
+      className="relative flex flex-col items-center select-none"
     >
-      {/* Top Hanging Pendulum Pivot */}
-      <div
-        ref={swingPivotRef}
-        className="-mt-10 flex origin-top flex-col items-center will-change-transform sm:-mt-14"
-      >
-        {/* Woven Lanyard Ribbon Hanging From Top Edge */}
+      {/* Hidden accessible portrait img so screen readers and R-40 dimensions are explicitly declared */}
+      <img
+        src="/images/about-mosaic-portrait.webp"
+        alt="Mozaik foto sticky notes Agustian Arifin"
+        width="800"
+        height="1000"
+        loading="lazy"
+        decoding="async"
+        className="sr-only"
+      />
+
+      {/* 4x5 Curled Sticky-Note Portrait Grid */}
+      <div className="relative mx-auto my-2 w-[264px] sm:w-[292px]">
         <div
-          aria-hidden="true"
-          className="relative flex h-32 w-24 items-end justify-center sm:h-36"
+          role="group"
+          aria-label="Mozaik potret sticky notes interaktif Agustian Arifin"
+          className="sticky-mosaic-grid grid aspect-[4/5] w-full grid-cols-4 grid-rows-5 gap-[2px]"
         >
-          <span
-            className="about-detail-strap-left absolute top-0 left-1/2 h-full w-6 origin-bottom -translate-x-1/2 -rotate-[13deg] rounded-t-sm"
-          />
-          <span
-            className="about-detail-strap-right absolute top-0 left-1/2 h-full w-6 origin-bottom -translate-x-1/2 rotate-[13deg] rounded-t-sm"
-          />
-          {/* Brushed Chrome Clasp */}
-          <span className="about-detail-clasp relative z-10 -mb-2.5 flex h-8 w-8 flex-col items-center justify-end rounded-md pb-1.5">
-            <span className="h-1.5 w-3.5 rounded-full bg-white/55" />
-          </span>
+          {STICKY_MOSAIC_TILES.map((tile) => {
+            const isPeeled = peeledIds.has(tile.id);
+            const posX = (tile.c / 3) * 100;
+            const posY = (tile.r / 4) * 100;
+            return (
+              <button
+                key={tile.id}
+                type="button"
+                data-testid={`sticky-tile-${tile.id}`}
+                data-no-bubble-morph="true"
+                aria-pressed={isPeeled}
+                aria-label={`Kupas catatan potret baris ${tile.r + 1} kolom ${tile.c + 1}`}
+                onClick={() => toggleTile(tile.id)}
+                style={{
+                  '--tile-rot': `${tile.rot}deg`,
+                  '--tile-curl': `${tile.curl}deg`,
+                  '--tile-dx': `${tile.dx}px`,
+                  '--tile-dy': `${tile.dy}px`,
+                  backgroundImage: "url('/images/about-mosaic-portrait.webp')",
+                  backgroundSize: '400% 500%',
+                  backgroundPosition: `${posX}% ${posY}%`,
+                }}
+                className={`sticky-mosaic-tile relative h-full w-full overflow-hidden rounded-[2px] border-0 p-0 text-left ${
+                  isPeeled ? 'is-peeled' : ''
+                }`}
+              >
+                {/* Realistic paper-curl light sheen & bottom shadow */}
+                <span
+                  aria-hidden="true"
+                  className="sticky-tile-sheen pointer-events-none absolute inset-0"
+                />
+
+                {tile.note ? (
+                  <span
+                    aria-hidden="true"
+                    className={`font-hand pointer-events-none absolute z-10 text-[13px] leading-none font-semibold tracking-tight ${
+                      tile.lightInk
+                        ? 'text-white/75'
+                        : 'text-[#1c263b]/85'
+                    } ${
+                      tile.notePos === 'top-left'
+                        ? 'top-1.5 left-1.5 -rotate-3'
+                        : tile.notePos === 'top-right'
+                          ? 'top-1.5 right-1.5 rotate-3'
+                          : tile.notePos === 'bottom-right'
+                            ? 'right-1 bottom-1.5 -rotate-2'
+                            : 'inset-x-0 bottom-1.5 text-center -rotate-2'
+                    }`}
+                  >
+                    {tile.note}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Interactive 3D Flippable Holo Glass ID Card */}
-        <div
-          role="button"
-          tabIndex={0}
-          data-testid="about-detail-id-card"
-          data-flipped={isFlipped ? 'true' : 'false'}
+        {/* FLOATING HANDWRITTEN STICKY NOTES PINNED AROUND THE PERIMETER */}
+        {/* 1. Top-Right Archival Cream Note -> resets any peeled portrait tiles */}
+        <button
+          type="button"
+          data-testid="sticky-note-name"
           data-no-bubble-morph="true"
-          aria-pressed={isFlipped}
-          aria-label={
-            isFlipped
-              ? 'Sisi belakang kartu profil Agustian Arifin, ketuk untuk membalik ke depan'
-              : 'Kartu profil Agustian Arifin, geser untuk menggoyang atau ketuk untuk membalik'
-          }
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setIsFlipped((prev) => !prev);
-            }
-          }}
-          className={`about-flip-scene relative h-[324px] w-[238px] touch-none rounded-[1.45rem] focus-visible:outline-none sm:h-[344px] sm:w-[252px] ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          onClick={() => setPeeledIds(new Set())}
+          aria-label="Rapikan semua sticky notes potret"
+          className="sticky-accent-note sticky-accent-cream absolute -top-2.5 -right-5 z-20 flex h-[64px] w-[68px] rotate-[3deg] flex-col items-center justify-center p-1.5 text-center sm:-right-7 sm:h-[70px] sm:w-[74px]"
+        >
+          <span className="font-hand text-[14px] leading-[1.05] font-semibold text-[#182235]">
+            Agustian
+            <br />
+            Arifin
+          </span>
+          <svg
+            width="38"
+            height="6"
+            viewBox="0 0 38 6"
+            fill="none"
+            aria-hidden="true"
+            className="mt-1 text-[#35558a]/70"
+          >
+            <path
+              d="M1 3.5C6 1 11 5.5 16 3C21 0.8 26 5.2 31 2.8C33.5 1.8 35.5 2.5 37 3.2"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+
+        {/* 2. Mid-Left Warm Ivory Note -> filters Stack Explorer to Frontend & UI */}
+        <button
+          type="button"
+          data-testid="sticky-note-frontend"
+          data-no-bubble-morph="true"
+          aria-pressed={activeTab === 'Frontend & UI'}
+          onClick={() => onSelectStackTab?.('Frontend & UI')}
+          className={`sticky-accent-note sticky-accent-ivory absolute top-[39%] -left-6 z-20 flex h-[64px] w-[68px] -rotate-[4deg] flex-col items-center justify-center p-1.5 text-center sm:-left-8 sm:h-[70px] sm:w-[74px] ${
+            activeTab === 'Frontend & UI' ? 'is-active' : ''
           }`}
         >
-          <div
-            className={`about-flip-inner relative h-full w-full ${
-              isFlipped ? 'is-flipped' : ''
-            }`}
-          >
-            {/* FRONT FACE: Holo Glass Caustic Frame + Photo + Name ONLY */}
-            <div className="about-flip-face about-flip-front overflow-hidden rounded-[1.45rem]">
-              <img
-                src="/images/about-id-frame.webp"
-                alt=""
-                aria-hidden="true"
-                width="768"
-                height="1024"
-                draggable="false"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              />
+          <span className="font-hand text-[13.5px] leading-[1.08] font-semibold text-[#182235]">
+            Laravel +
+            <br />
+            React UI
+          </span>
+        </button>
 
-              {/* Frosted Recessed Portrait Window (pixel-aligned to about-id-frame.webp inner recess) */}
-              <div className="absolute top-[19.2%] left-[23.6%] z-10 flex h-[48%] w-[52.8%] items-end justify-center overflow-hidden rounded-[0.95rem] bg-gradient-to-b from-white/92 via-[#eef4fd]/84 to-[#d4e2f7]/62 shadow-inner">
-                <img
-                  src="/images/about-photo-sticker.webp"
-                  alt="Agustian Arifin"
-                  width="760"
-                  height="633"
-                  draggable="false"
-                  className="pointer-events-none h-[116%] w-auto max-w-none translate-y-[9%] object-contain object-bottom"
-                />
-              </div>
+        {/* 3. Mid-Right Soft Cream Note -> filters Stack Explorer to AI & Tools */}
+        <button
+          type="button"
+          data-testid="sticky-note-ai"
+          data-no-bubble-morph="true"
+          aria-pressed={activeTab === 'AI & Tools'}
+          onClick={() => onSelectStackTab?.('AI & Tools')}
+          className={`sticky-accent-note sticky-accent-cream absolute top-[57%] -right-5 z-20 flex h-[64px] w-[68px] rotate-[3.5deg] flex-col items-center justify-center p-1.5 text-center sm:-right-7 sm:h-[70px] sm:w-[74px] ${
+            activeTab === 'AI & Tools' ? 'is-active' : ''
+          }`}
+        >
+          <span className="font-hand text-[13.5px] leading-[1.08] font-semibold text-[#182235]">
+            UI/UX &amp;
+            <br />
+            Agentic AI
+          </span>
+        </button>
 
-              {/* Clean Name-Only Smoked Sapphire Glass Footer (No ID, No Barcode) */}
-              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-center bg-gradient-to-t from-[#0f1d38]/92 via-[#15284c]/70 to-transparent px-4 pt-6 pb-5 text-center">
-                <p className="font-hero m-0 text-[18px] leading-none font-bold tracking-[0.04em] text-white uppercase">
-                  AGUSTIAN ARIFIN
-                </p>
-                <p className="font-ui mt-1.5 mb-0 text-[10.5px] font-medium tracking-[0.04em] text-[#ccebff]">
-                  Full-Stack Developer
-                </p>
-              </div>
-            </div>
-
-            {/* BACK FACE: Smoked Sapphire Glass Contact & Focus Summary */}
-            <div className="about-flip-face about-flip-back flex flex-col justify-between overflow-hidden rounded-[1.45rem] p-5 text-left">
-              <div className="flex items-center justify-between">
-                <span className="font-ui text-[10.5px] font-semibold tracking-[0.14em] text-[#a5e4f3] uppercase">
-                  agstnarifin
-                </span>
-                <span className="font-ui text-[10px] font-medium text-[#b9cbf2]">
-                  tap to flip ↻
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <p className="font-hero m-0 text-[19px] leading-tight font-bold tracking-[0.03em] text-white uppercase">
-                    AGUSTIAN ARIFIN
-                  </p>
-                  <p className="font-body mt-1 mb-0 text-[12px] text-[#c7d7ef]">
-                    Full-Stack Web Developer &amp; Digital Creator
-                  </p>
-                </div>
-
-                <dl className="m-0 space-y-1.5 border-t border-white/14 pt-3 text-[11.5px]">
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[#9bb0cf]">based in</dt>
-                    <dd className="m-0 font-medium text-white">{location}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[#9bb0cf]">open to</dt>
-                    <dd className="m-0 font-medium text-white">
-                      UI/UX · Design · Web
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[#9bb0cf]">email</dt>
-                    <dd className="m-0 truncate font-medium text-[#a5e4f3]">
-                      {email}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              <p className="font-ui m-0 border-t border-white/14 pt-3 text-center text-[10px] font-medium tracking-[0.12em] text-[#9bb0cf] uppercase">
-                Nifirart · Yogyakarta
-              </p>
-            </div>
-          </div>
-        </div>
+        {/* 4. Bottom-Left Soft Cream Note -> resets filter to Semua */}
+        <button
+          type="button"
+          data-testid="sticky-note-studio"
+          data-no-bubble-morph="true"
+          onClick={() => onSelectStackTab?.('Semua')}
+          aria-label="Tampilkan semua teknologi Nifirart Studio"
+          className="sticky-accent-note sticky-accent-ivory absolute -bottom-2.5 -left-5 z-20 flex h-[62px] w-[66px] -rotate-[3deg] flex-col items-center justify-center p-1.5 text-center sm:-left-7 sm:h-[68px] sm:w-[72px]"
+        >
+          <span className="font-hand text-[13px] leading-[1.08] font-semibold text-[#182235]">
+            Nifirart
+            <br />
+            3D Studio
+          </span>
+        </button>
       </div>
 
       <p
         aria-hidden="true"
-        className="font-ui mt-4 mb-0 text-[11.5px] font-medium tracking-[0.02em] text-[var(--text-muted)]"
+        className="font-ui mt-4 mb-0 text-[11px] font-medium tracking-[0.02em] text-[var(--text-muted)]"
       >
-        drag to swing · tap to flip
+        hover atau ketuk kertas untuk mengupas
       </p>
     </div>
   );
@@ -393,6 +336,7 @@ export default function AboutSection({
   onCloseDetail,
 }) {
   const [activeTool, setActiveTool] = useState(null);
+  const [selectedStackTab, setSelectedStackTab] = useState('Semua');
   const closeBtnRef = useRef(null);
   const moreBtnRef = useRef(null);
   const detailScrollRef = useRef(null);
@@ -403,6 +347,9 @@ export default function AboutSection({
   const githubUrl =
     profile?.socials?.find((s) => s.id === 'github')?.url ||
     'https://github.com/agustianarifin';
+  const linkedinUrl =
+    profile?.socials?.find((s) => s.id === 'linkedin')?.url ||
+    'https://www.linkedin.com/in/agustianarifin/';
 
   useEffect(() => {
     if (detailStageRef.current) {
@@ -465,7 +412,7 @@ export default function AboutSection({
     }, 140);
   };
 
-  // Reorder skill groups in Detail right column to lead with AI & Tools -> Frontend & UI -> Backend -> Languages
+  // Ordered skill categories for the interactive Stack Explorer inside Detail About Me
   const orderedDetailGroups = [
     ...skillCategories.filter((g) => /ai/i.test(g.category)),
     ...skillCategories.filter((g) => /frontend/i.test(g.category)),
@@ -473,16 +420,16 @@ export default function AboutSection({
     ...skillCategories.filter((g) => /language/i.test(g.category)),
   ];
 
-  const greetingLetters = ['h', 'a', 'i', ' ', 'h', 'e', 'l', 'o', '!'];
-  const sublineWords = [
-    'Kalau',
-    'ada',
-    'waktu',
-    'sebentar,',
-    'boleh',
-    'kenalan',
-    'dulu?',
-  ];
+  const stackTabs = ['Semua', ...orderedDetailGroups.map((g) => g.category)];
+  const visibleStackItems =
+    selectedStackTab === 'Semua'
+      ? orderedDetailGroups.flatMap((g) =>
+          g.items.map((item) => ({ ...item, group: g.category }))
+        )
+      : (
+          orderedDetailGroups.find((g) => g.category === selectedStackTab)
+            ?.items || []
+        ).map((item) => ({ ...item, group: selectedStackTab }));
 
   return (
     <section
@@ -500,13 +447,13 @@ export default function AboutSection({
           isDetailOpen ? 'is-receded' : ''
         }`}
       >
-        {/* TOP SPLIT: Helvetica "About Me" + More Button + Concise Bio + Let's Connect (Left) | Wide 3D Lanyard Sweeping Under Let's Connect */}
-        <div className="relative md:min-h-[480px] lg:min-h-[504px]">
+        {/* OPEN SINGLE-SCREEN EDITORIAL SPLIT: Unified Left Info Column | Clear Acrylic Lanyard Sweeping Under Software & Tools */}
+        <div className="relative md:min-h-[690px] lg:min-h-[755px]">
           <div className="relative z-10 md:w-[50%] lg:w-[49%]">
             <div className="flex flex-wrap items-center gap-4 sm:gap-5">
               <h2
                 id="heading-tentang"
-                className="font-display m-0 text-[clamp(2.2rem,4.3vw,3.55rem)] leading-none font-bold tracking-[-0.04em]"
+                className="font-display m-0 text-[clamp(2.2rem,4.3vw,3.5rem)] leading-none font-bold tracking-[-0.04em]"
               >
                 <span className="contact-headline-first">About</span>{' '}
                 <span className="contact-headline-second">Me</span>
@@ -525,7 +472,7 @@ export default function AboutSection({
               </button>
             </div>
 
-            <div className="font-body mt-3.5 flex flex-col gap-2.5 text-[13.5px] leading-[1.62] text-[var(--text-secondary)]">
+            <div className="font-body mt-3 flex flex-col gap-2 text-[13px] leading-[1.6] text-[var(--text-secondary)] sm:text-[13.5px]">
               <p className="m-0">
                 Saya{' '}
                 <strong className="font-semibold text-[var(--text-primary)]">
@@ -545,12 +492,12 @@ export default function AboutSection({
             </div>
 
             {/* Compact Vertical 3-Item Let's Connect Stack */}
-            <div className="mt-4">
-              <h3 className="font-display m-0 text-[1.08rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            <div className="mt-3.5">
+              <h3 className="font-display m-0 text-[1.05rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Let&apos;s Connect
               </h3>
 
-              <ul className="mt-2 m-0 list-none space-y-1.5 p-0 text-[13px] font-medium text-[var(--text-secondary)]">
+              <ul className="mt-1.5 m-0 list-none space-y-1 p-0 text-[12.5px] font-medium text-[var(--text-secondary)] sm:text-[13px]">
                 <li className="flex items-center gap-2.5">
                   <span className="about-connect-dot about-connect-dot-loc inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white">
                     <LocationPinIcon />
@@ -564,7 +511,7 @@ export default function AboutSection({
                   </span>
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex min-h-[26px] items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline"
+                    className="inline-flex min-h-[24px] items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline"
                   >
                     {email}
                   </a>
@@ -578,44 +525,21 @@ export default function AboutSection({
                     href={githubUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex min-h-[26px] items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline"
+                    className="inline-flex min-h-[24px] items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline"
                   >
                     github.com/agustianarifin
                   </a>
                 </li>
               </ul>
             </div>
-          </div>
 
-          {/* Wide Static 3D Lanyard Artwork: Enlarged Card on Right, Flowing Tail Reaching Under Let's Connect */}
-          <figure
-            data-testid="about-lanyard-badge"
-            className="pointer-events-none relative m-0 mt-5 flex w-full justify-center select-none md:absolute md:-top-12 md:-right-2 md:z-0 md:mt-0 md:w-[735px] lg:-top-[62px] lg:-right-3 lg:w-[845px]"
-          >
-            <img
-              src="/images/about-lanyard-artwork.webp"
-              alt="Desain 3D lanyard dan kartu profil Agustian Arifin"
-              width="937"
-              height="671"
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              className="about-lanyard-artwork block h-auto w-full object-contain"
-            />
-          </figure>
-        </div>
-
-        {/* MIDDLE 2-COLUMN SPLIT: Education + Skills + Software & Tools (Left) | Locked/Empty Experience (Right) */}
-        <div className="relative z-10 mt-5 grid gap-6 md:mt-4 md:grid-cols-12 md:gap-8 lg:mt-4">
-          {/* LEFT SUB-COLUMN */}
-          <div className="space-y-4 md:col-span-6">
-            {/* Education Vertical Timeline */}
-            <div>
-              <h3 className="font-display m-0 text-[1.14rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            {/* Education Vertical Timeline directly below Let's Connect */}
+            <div className="mt-4">
+              <h3 className="font-display m-0 text-[1.05rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Education
               </h3>
 
-              <ol className="mt-2.5 m-0 list-none space-y-2.5 p-0">
+              <ol className="mt-2 m-0 list-none space-y-2 p-0">
                 {ABOUT_EDUCATION.map((edu, idx) => (
                   <li
                     key={edu.id}
@@ -648,9 +572,9 @@ export default function AboutSection({
               </ol>
             </div>
 
-            {/* Skills Pill Chips (UI/UX, Design, Agentic Coding) */}
-            <div>
-              <h3 className="font-display m-0 text-[1.14rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            {/* Skills Pill Chips (UI/UX, Design, Agentic Coding, Web Dev) */}
+            <div className="mt-4">
+              <h3 className="font-display m-0 text-[1.05rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Skills
               </h3>
 
@@ -670,8 +594,8 @@ export default function AboutSection({
             </div>
 
             {/* Software & Tools Squircle Row (+ Antigravity & Gemini) */}
-            <div>
-              <h3 className="font-display m-0 text-[1.14rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            <div data-testid="about-software-tools" className="mt-4">
+              <h3 className="font-display m-0 text-[1.05rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Software &amp; Tools
               </h3>
 
@@ -694,30 +618,22 @@ export default function AboutSection({
             </div>
           </div>
 
-          {/* RIGHT SUB-COLUMN: Experience (Locked / Empty State) */}
-          <div className="flex flex-col md:col-span-6">
-            <h3 className="font-display m-0 text-[1.14rem] leading-tight font-bold tracking-[-0.025em] text-[var(--text-primary)]">
-              Experience
-            </h3>
-
-            {ABOUT_EXPERIENCE.length === 0 ? (
-              <div
-                data-testid="about-experience-locked"
-                className="about-empty-experience mt-2.5 flex flex-1 flex-col items-center justify-center rounded-2xl px-6 py-7 text-center"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--border-glass-strong)] bg-[var(--bg-surface)] text-[var(--accent-primary)]">
-                  <PadlockGlyph size={18} />
-                </span>
-                <p className="font-ui mt-3 mb-0 text-[13.5px] font-semibold text-[var(--text-primary)]">
-                  Riwayat Pengalaman Dikunci
-                </p>
-                <p className="font-body mt-1 mb-0 max-w-xs text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-                  Bagian pengalaman sedang dikosongkan sementara selama proyek
-                  privat masih dibatasi akses publiknya.
-                </p>
-              </div>
-            ) : null}
-          </div>
+          {/* Clear Acrylic 3D Lanyard Positioned Lower Right With Left Loop Anchored Right Below Software & Tools */}
+          <figure
+            data-testid="about-lanyard-badge"
+            className="pointer-events-none relative m-0 mt-6 flex w-full justify-center select-none md:absolute md:top-[96px] md:-right-2 md:z-0 md:mt-0 md:w-[760px] lg:top-[114px] lg:-right-2 lg:w-[900px]"
+          >
+            <img
+              src="/images/about-lanyard-artwork.webp"
+              alt="Desain 3D lanyard dan kartu profil Agustian Arifin"
+              width="937"
+              height="671"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              className="about-lanyard-artwork block h-auto w-full object-contain"
+            />
+          </figure>
         </div>
       </div>
 
@@ -740,10 +656,16 @@ export default function AboutSection({
           className="about-detail-grid pointer-events-none absolute inset-0 z-0"
         />
 
+        {/* Subtle Single Holo Caustic Ambient Wash */}
+        <div
+          aria-hidden="true"
+          className="about-detail-ambient pointer-events-none absolute inset-0 z-0"
+        />
+
         {/* Soft Top Blur & Fade Veil matching #product and #project */}
         <div
           aria-hidden="true"
-          className="about-detail-top-veil pointer-events-none absolute inset-x-0 top-0 z-30 h-24"
+          className="about-detail-top-veil pointer-events-none absolute inset-x-0 top-0 z-30 h-[74px]"
         />
 
         {/* Top-Center Docked "About Me" Title (centerY ~36px, aligned directly with compact top-left Navbar & right X) */}
@@ -774,223 +696,262 @@ export default function AboutSection({
           <CloseXGlyph />
         </button>
 
-        {/* 3-Column Kenza-Style Editorial Detail Content */}
+        {/* ORIGINAL 2-ZONE HOLO GLASS STUDIO DOSSIER: Left Hanging Clear-Acrylic Pass & Quick Links | Right Helvetica Statement + Interactive Stack Explorer + Open 3-Col Credentials */}
         <div
           ref={detailScrollRef}
           data-lenis-prevent
-          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pt-20 pb-12 sm:pt-24 sm:pb-14"
+          className="relative z-10 flex-1 overflow-y-auto overscroll-contain pt-20 pb-6 sm:pt-[88px] sm:pb-8"
         >
-          <div className="mx-auto grid w-full max-w-[1320px] items-start gap-10 px-6 sm:px-10 lg:grid-cols-12 lg:gap-10">
-            {/* COLUMN 1 (LEFT ~3 cols): Interactive Hanging Lanyard ID Card (drag to swing · tap to flip) */}
-            <div className="about-detail-col about-detail-col-1 lg:sticky lg:top-4 lg:col-span-3">
-              <DetailHangingLanyardCard
-                profile={profile}
-                reducedMotion={reducedMotion}
+          <div className="mx-auto grid w-full max-w-[1240px] items-start gap-8 px-6 sm:px-10 lg:grid-cols-12 lg:gap-11">
+            {/* LEFT RAIL (~4 cols): Interactive Sticky-Note Portrait Mosaic + Direct Action Links */}
+            <aside className="about-detail-col about-detail-col-1 flex flex-col items-center pt-2 lg:sticky lg:top-4 lg:col-span-4">
+              <DetailStickyPortraitMosaic
+                activeTab={selectedStackTab}
+                onSelectStackTab={(tab) => {
+                  setSelectedStackTab(tab);
+                  setActiveTool(null);
+                }}
               />
-            </div>
 
-            {/* COLUMN 2 (CENTER ~5 cols): Wide-Spaced Greeting + "my profile" + 2-Column Credentials */}
-            <div className="about-detail-col about-detail-col-2 lg:col-span-5">
-                {/* Wide-Spaced Editorial Greeting matching Kenza reference */}
-                <div aria-label="Hai helo!">
-                  <p
-                    aria-hidden="true"
-                    className="font-display m-0 flex w-full items-center justify-between text-[1.15rem] font-bold text-[var(--text-primary)] sm:text-[1.28rem]"
-                  >
-                    {greetingLetters.map((ch, idx) => (
-                      <span key={idx}>{ch === ' ' ? '\u00A0' : ch}</span>
-                    ))}
-                  </p>
-                  <p className="font-body mt-2.5 mb-0 flex w-full flex-wrap items-center justify-between gap-x-2 text-[13px] text-[var(--text-muted)] sm:text-[14px]">
-                    {sublineWords.map((word, idx) => (
-                      <span key={idx}>{word}</span>
-                    ))}
-                  </p>
-                </div>
-
-                {/* my profile */}
-                <div className="mt-7">
-                  <h3 className="font-display m-0 text-[15px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                    my profile
-                  </h3>
-
-                  <div className="font-body mt-3 flex flex-col gap-3.5 text-[13.5px] leading-[1.72] text-[var(--text-secondary)] sm:text-[14px]">
-                    <p className="m-0">
-                      Saya Agustian Arifin, Full-Stack Web Developer berbasis di
-                      Yogyakarta yang senang mengubah alur sistem kompleks
-                      menjadi antarmuka web yang rapi, cepat, dan nyaman
-                      digunakan.
-                    </p>
-                    <p className="m-0">
-                      Berangkat dari Informatika Universitas Ahmad Dahlan, saya
-                      menggabungkan rekayasa backend yang terstruktur (Laravel,
-                      API, basis data relasional) dengan kepekaan desain UI/UX
-                      modern serta workflow pengembangan berbasis AI.
-                    </p>
-                    <p className="m-0">
-                      Selain membangun aplikasi web, saya juga memproduksi aset
-                      visual 3D dan 4K melalui Nifirart Design Studio untuk
-                      kebutuhan antarmuka dan presentasi kreatif.
-                    </p>
-                  </div>
-                </div>
-
-                {/* 2-Column Credentials Grid Below Profile */}
-                <div className="mt-8 grid gap-7 sm:grid-cols-2">
-                  {/* Sub-column Left: Education, Publication & Language */}
-                  <div className="space-y-6">
-                    <div>
-                      <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
-                        Education
-                      </h4>
-                      <div className="font-body mt-2.5 space-y-2.5 text-[12.5px] leading-relaxed">
-                        <div>
-                          <p className="m-0 font-semibold text-[var(--text-primary)]">
-                            S1 Informatika
-                          </p>
-                          <p className="m-0 text-[var(--text-muted)]">
-                            Universitas Ahmad Dahlan, Yogyakarta
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
-                        Publication
-                      </h4>
-                      <div className="font-body mt-2.5 text-[12.5px] leading-relaxed">
-                        <p className="m-0 font-semibold text-[var(--text-primary)]">
-                          Co-Author · Jurnal Dinamisia Vol. 8 No. 5
-                        </p>
-                        <p className="m-0 text-[var(--text-muted)]">
-                          Digitalisasi Sistem Akuntansi Koperasi (2024)
-                        </p>
-                        <a
-                          href="https://doi.org/10.31849/dinamisia.v8i5.21395"
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="font-ui mt-1 inline-flex items-center text-[11.5px] font-semibold text-[var(--accent-primary)] hover:underline"
-                        >
-                          DOI: 10.31849/dinamisia.v8i5.21395 ↗
-                        </a>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
-                        Language
-                      </h4>
-                      <p className="font-body mt-2 mb-0 text-[12.5px] text-[var(--text-secondary)]">
-                        Bahasa Indonesia · English
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Sub-column Right: Experience (Locked / Empty) & Focus */}
-                  <div className="space-y-6">
-                    <div>
-                      <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
-                        Experience
-                      </h4>
-                      <div
-                        data-testid="about-detail-experience-locked"
-                        className="about-empty-experience mt-2.5 rounded-xl p-4 text-left"
-                      >
-                        <div className="flex items-center gap-2 text-[var(--accent-primary)]">
-                          <PadlockGlyph size={15} />
-                          <span className="font-ui text-[12px] font-semibold text-[var(--text-primary)]">
-                            Dikunci Sementara
-                          </span>
-                        </div>
-                        <p className="font-body mt-1.5 mb-0 text-[12px] leading-relaxed text-[var(--text-muted)]">
-                          Detail pengalaman proyek sedang disembunyikan
-                          sementara karena bersifat privat.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
-                        Design &amp; Studio
-                      </h4>
-                      <div className="font-body mt-2.5 text-[12.5px] leading-relaxed">
-                        <p className="m-0 font-semibold text-[var(--text-primary)]">
-                          Nifirart Design Studio
-                        </p>
-                        <p className="m-0 text-[var(--text-muted)]">
-                          Aset 3D UI Icons, 4K Backgrounds &amp; Mockup Stages
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              {/* Direct Quick Links Below Portrait Mosaic */}
+              <div
+                aria-label="Tautan cepat profil"
+                className="mt-4 flex flex-wrap items-center justify-center gap-2"
+              >
+                <a
+                  href={`mailto:${email}`}
+                  className="btn-crystal-glass font-ui inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-[12px] font-semibold"
+                >
+                  Email
+                </a>
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="btn-crystal-glass font-ui inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-[12px] font-semibold"
+                >
+                  GitHub
+                </a>
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="btn-crystal-glass font-ui inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-[12px] font-semibold"
+                >
+                  LinkedIn
+                </a>
               </div>
+            </aside>
 
-              {/* COLUMN 3 (RIGHT ~4 cols): Grouped Squircle Software & Tools Dock + Skill Pills */}
-              <div className="about-detail-col about-detail-col-3 space-y-6 lg:col-span-4">
-                {/* Active Tool Readout Slot */}
-                <div className="flex min-h-[26px] items-center justify-between gap-2">
-                  <span className="font-ui text-[11px] font-semibold tracking-[0.08em] text-[var(--text-muted)] uppercase">
-                    Software &amp; Tools
+            {/* RIGHT EDITORIAL CANVAS (~8 cols): Two-Tone Helvetica Statement + Filterable Stack Explorer + Open 3-Col Credentials Strip */}
+            <div className="about-detail-col about-detail-col-2 space-y-6 lg:col-span-8">
+              {/* 1. Original Two-Tone Helvetica Statement & Narrative */}
+              <div>
+                <p className="font-ui m-0 text-[12px] font-semibold text-[var(--accent-primary)]">
+                  {location} · Full-Stack Web &amp; Visual Design
+                </p>
+
+                <h3 className="font-display mt-1.5 mb-0 max-w-[24ch] text-[clamp(1.65rem,2.85vw,2.4rem)] leading-[1.08] font-bold tracking-[-0.035em]">
+                  <span className="contact-headline-first">
+                    Membangun sistem web yang
+                  </span>{' '}
+                  <span className="contact-headline-second">
+                    rapi, cepat, dan nyaman dipakai.
                   </span>
-                  {activeTool ? (
-                    <span className="font-ui text-[11.5px] font-semibold text-[var(--accent-primary)]">
-                      {activeTool.name}
-                      {activeTool.detail ? ` · ${activeTool.detail}` : ''}
-                    </span>
-                  ) : null}
-                </div>
+                </h3>
 
-                {orderedDetailGroups.map((group) => (
-                  <div key={group.category}>
-                    <h4 className="font-display m-0 text-[12.5px] font-bold text-[var(--text-primary)]">
-                      {group.category}
-                    </h4>
-
-                    <ul className="mt-2.5 m-0 flex list-none flex-wrap gap-2 p-0">
-                      {group.items.map((item) => (
-                        <li key={item.id}>
-                          <button
-                            type="button"
-                            title={`${item.name}${item.detail ? ` (${item.detail})` : ''}`}
-                            aria-label={`${item.name}${item.detail ? ` - ${item.detail}` : ''}`}
-                            onMouseEnter={() => setActiveTool(item)}
-                            onMouseLeave={() => setActiveTool(null)}
-                            onFocus={() => setActiveTool(item)}
-                            onBlur={() => setActiveTool(null)}
-                            onClick={() => setActiveTool(item)}
-                            className="about-stack-squircle inline-flex h-11 w-11 items-center justify-center rounded-xl"
-                          >
-                            <TechIcon
-                              name={item.icon}
-                              color={item.color}
-                              size={22}
-                            />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-
-                {/* Compact Outlined Skill Pills Below Icons */}
-                <div className="pt-1">
-                  <ul
-                    aria-label="Daftar keahlian"
-                    className="m-0 flex list-none flex-wrap gap-1.5 p-0"
-                  >
-                    {ABOUT_DETAIL_SKILL_PILLS.map((pill) => (
-                      <li
-                        key={pill}
-                        className="about-skill-pill font-ui inline-flex items-center rounded-full px-3.5 py-1.5 text-[11.5px] font-medium"
-                      >
-                        {pill}
-                      </li>
-                    ))}
-                  </ul>
+                <div className="font-body mt-3 flex max-w-[68ch] flex-col gap-2.5 text-[13px] leading-[1.66] text-[var(--text-secondary)] sm:text-[13.5px]">
+                  <p className="m-0">
+                    Saya Agustian Arifin, Full-Stack Web Developer lulusan
+                    Informatika Universitas Ahmad Dahlan. Sehari-hari saya
+                    menggabungkan rekayasa backend yang terstruktur (Laravel,
+                    RESTful API, basis data relasional) dengan antarmuka UI/UX
+                    bersih serta alur pengembangan berbasis AI.
+                  </p>
+                  <p className="m-0">
+                    Di luar rekayasa aplikasi web, saya mengelola Nifirart
+                    Design Studio untuk memproduksi aset visual 3D, latar 4K,
+                    dan mockup presentasi guna menjaga kualitas visual produk
+                    tetap tajam dari kode sampai layar akhir.
+                  </p>
                 </div>
               </div>
+
+              {/* 2. Interactive Filterable Stack Explorer (Tabs + Readable Icon-Label Chips + Core Focus Pills) */}
+              <div
+                data-testid="about-detail-stack-explorer"
+                className="about-detail-col about-detail-col-3 border-t border-[var(--border-glass-strong)] pt-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div
+                    role="tablist"
+                    aria-label="Filter kategori teknologi"
+                    className="flex flex-wrap items-center gap-1.5"
+                  >
+                    {stackTabs.map((tab) => {
+                      const isActive = selectedStackTab === tab;
+                      return (
+                        <button
+                          key={tab}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          data-testid={`about-stack-tab-${tab.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                          onClick={() => {
+                            setSelectedStackTab(tab);
+                            setActiveTool(null);
+                          }}
+                          className={`about-detail-tab font-ui inline-flex min-h-[44px] items-center justify-center rounded-full px-3.5 text-[12px] font-semibold sm:min-h-[34px] ${
+                            isActive ? 'is-active' : ''
+                          }`}
+                        >
+                          {tab}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Live Active Tool Detail Readout */}
+                  <div
+                    aria-live="polite"
+                    className="font-ui min-h-[20px] text-[12px] font-semibold text-[var(--accent-primary)]"
+                  >
+                    {activeTool
+                      ? `${activeTool.name}${activeTool.detail ? ` · ${activeTool.detail}` : ''}`
+                      : `${visibleStackItems.length} teknologi`}
+                  </div>
+                </div>
+
+                {/* Readable Icon + Name Interactive Stack Grid */}
+                <ul
+                  aria-label={`Daftar teknologi ${selectedStackTab}`}
+                  className="mt-3 m-0 flex list-none flex-wrap gap-1.5 p-0"
+                >
+                  {visibleStackItems.map((item) => {
+                    const isSelected = activeTool?.id === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          aria-label={`${item.name}${item.detail ? ` - ${item.detail}` : ''}`}
+                          onMouseEnter={() => setActiveTool(item)}
+                          onMouseLeave={() => setActiveTool(null)}
+                          onFocus={() => setActiveTool(item)}
+                          onClick={() => setActiveTool(item)}
+                          className={`about-detail-tool-chip font-ui inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 text-[12px] font-medium sm:min-h-[36px] ${
+                            isSelected ? 'is-selected' : ''
+                          }`}
+                        >
+                          <TechIcon
+                            name={item.icon}
+                            color={item.color}
+                            size={16}
+                          />
+                          <span>{item.name}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* Core Focus Chips */}
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span className="font-ui mr-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                    Fokus:
+                  </span>
+                  {ABOUT_DETAIL_SKILL_PILLS.map((pill) => (
+                    <span
+                      key={pill}
+                      className="about-skill-pill font-ui inline-flex items-center rounded-full px-3 py-0.5 text-[11.5px] font-medium"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* 3. Open Architectural 3-Column Credentials Strip */}
+              <div className="grid gap-5 border-t border-[var(--border-glass-strong)] pt-5 sm:grid-cols-3">
+                {/* Col 1: Education & Language */}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
+                      Pendidikan
+                    </h4>
+                    <p className="font-body mt-2 mb-0 text-[12.5px] font-semibold text-[var(--text-primary)]">
+                      S1 Informatika
+                    </p>
+                    <p className="font-body mt-0.5 mb-0 text-[12px] leading-relaxed text-[var(--text-muted)]">
+                      Universitas Ahmad Dahlan, Yogyakarta
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
+                      Bahasa
+                    </h4>
+                    <p className="font-body mt-1.5 mb-0 text-[12px] text-[var(--text-secondary)]">
+                      Bahasa Indonesia · English
+                    </p>
+                  </div>
+                </div>
+
+                {/* Col 2: Publication & Studio */}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
+                      Publikasi
+                    </h4>
+                    <p className="font-body mt-2 mb-0 text-[12.5px] font-semibold text-[var(--text-primary)]">
+                      Jurnal Dinamisia Vol. 8 No. 5
+                    </p>
+                    <p className="font-body mt-0.5 mb-0 text-[12px] leading-relaxed text-[var(--text-muted)]">
+                      Digitalisasi Akuntansi Koperasi (2024)
+                    </p>
+                    <a
+                      href="https://doi.org/10.31849/dinamisia.v8i5.21395"
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="font-ui mt-1 inline-flex items-center text-[11.5px] font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      DOI: 10.31849/dinamisia.v8i5.21395 ↗
+                    </a>
+                  </div>
+
+                  <div>
+                    <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
+                      Design Studio
+                    </h4>
+                    <p className="font-body mt-1.5 mb-0 text-[12px] leading-relaxed text-[var(--text-muted)]">
+                      Nifirart · 3D UI Icons, 4K Backgrounds &amp; Mockup Stages
+                    </p>
+                  </div>
+                </div>
+
+                {/* Col 3: Experience (Honest Locked State) */}
+                <div>
+                  <h4 className="font-display m-0 text-[13.5px] font-bold text-[var(--text-primary)]">
+                    Pengalaman
+                  </h4>
+                  <div
+                    data-testid="about-detail-experience-locked"
+                    className="about-empty-experience mt-2 rounded-xl p-3.5 text-left"
+                  >
+                    <div className="flex items-center gap-2 text-[var(--accent-primary)]">
+                      <PadlockGlyph size={14} />
+                      <span className="font-ui text-[12px] font-semibold text-[var(--text-primary)]">
+                        Dikunci Sementara
+                      </span>
+                    </div>
+                    <p className="font-body mt-1.5 mb-0 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+                      Detail pengalaman proyek privat sedang disembunyikan
+                      sementara dari tampilan publik.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

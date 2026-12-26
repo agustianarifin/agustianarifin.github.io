@@ -90,12 +90,13 @@ export const PRIVATE_ABOUT_EXPERIENCE = [
 // Active Experience list intentionally locked/empty while private projects remain hidden.
 export const ABOUT_EXPERIENCE = [];
 
-export const ABOUT_CORE_SKILLS = ['UI/UX', 'Design', 'Agentic Coding'];
+export const ABOUT_CORE_SKILLS = ['UI/UX', 'Design', 'Agentic Coding', 'Web Dev'];
 
 export const ABOUT_DETAIL_SKILL_PILLS = [
   'UI/UX',
   'Design',
   'Agentic Coding',
+  'Web Dev',
   'Full-Stack Web',
   'RESTful API',
   'GIS Mapping',

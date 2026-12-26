@@ -1636,59 +1636,169 @@ html.has-smooth-cursor .tech-icon-tile:hover:not([aria-pressed="true"]) {
     }
   }
 
-  .about-detail-strap-left,
-  .about-detail-strap-right {
-    background-image: url('/images/about-lanyard-texture.webp');
-    background-size: 160px auto;
-    background-position: center;
-    box-shadow: 0 8px 16px -6px rgba(13, 21, 34, 0.35);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%);
+  .font-hand {
+    font-family: 'Caveat', 'Segoe Script', cursive;
   }
 
-  .about-detail-clasp {
-    background: linear-gradient(180deg, #dce6f7 0%, #8fa5cc 54%, #6a80a8 100%);
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 0 8px 14px -4px rgba(13, 21, 34, 0.38);
+  /* Tactile 3D Curled Sticky-Note Portrait Mosaic for Detail About Me */
+  .sticky-mosaic-grid {
+    perspective: 920px;
   }
 
-  .about-flip-scene {
-    perspective: 1100px;
+  .sticky-mosaic-tile {
+    transform-origin: top center;
+    transform:
+      translate3d(var(--tile-dx, 0px), var(--tile-dy, 0px), 0)
+      rotate(var(--tile-rot, 0deg))
+      rotateX(var(--tile-curl, 6deg));
+    box-shadow:
+      0 6px 10px -5px rgba(15, 23, 42, 0.34),
+      0 1px 2px rgba(15, 23, 42, 0.16);
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      z-index 0s;
+    will-change: transform;
   }
 
-  .about-flip-inner {
-    transform-style: preserve-3d;
-    transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 24px 48px -20px rgba(20, 33, 61, 0.28);
-    border-radius: 1.45rem;
+  html[data-theme="dark"] .sticky-mosaic-tile {
+    box-shadow:
+      0 8px 14px -5px rgba(2, 6, 14, 0.72),
+      0 1px 2px rgba(2, 6, 14, 0.5);
   }
 
-  html[data-theme="dark"] .about-flip-inner {
-    box-shadow: 0 28px 56px -18px rgba(2, 6, 14, 0.72);
+  .sticky-mosaic-tile:hover,
+  .sticky-mosaic-tile:focus-visible,
+  .sticky-mosaic-tile.is-peeled {
+    z-index: 15;
+    transform:
+      translate3d(var(--tile-dx, 0px), calc(var(--tile-dy, 0px) - 2px), 10px)
+      rotate(calc(var(--tile-rot, 0deg) * 1.4))
+      rotateX(22deg)
+      scale(1.035);
+    box-shadow:
+      0 16px 22px -8px rgba(15, 23, 42, 0.42),
+      0 4px 8px -3px rgba(15, 23, 42, 0.22);
   }
 
-  .about-flip-inner.is-flipped {
-    transform: rotateY(180deg);
+  .sticky-tile-sheen {
+    background: linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.08) 0%,
+      rgba(255, 255, 255, 0) 14%,
+      rgba(255, 255, 255, 0) 76%,
+      rgba(255, 255, 255, 0.16) 94%,
+      rgba(15, 23, 42, 0.14) 100%
+    );
   }
 
-  .about-flip-face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    border: 1px solid rgba(123, 147, 189, 0.34);
+  .sticky-accent-note {
+    border-radius: 2px;
+    transform-origin: top center;
+    box-shadow:
+      0 10px 18px -6px rgba(15, 23, 42, 0.26),
+      0 2px 4px rgba(15, 23, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  html[data-theme="dark"] .about-flip-face {
-    border-color: rgba(167, 196, 232, 0.26);
+  html[data-theme="dark"] .sticky-accent-note {
+    box-shadow:
+      0 14px 24px -6px rgba(2, 6, 14, 0.72),
+      0 3px 6px rgba(2, 6, 14, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
   }
 
-  .about-flip-back {
-    transform: rotateY(180deg);
+  .sticky-accent-cream {
+    background: linear-gradient(170deg, #f7f2d6 0%, #ede6c0 100%);
+    border: 1px solid rgba(180, 168, 120, 0.32);
+  }
+
+  .sticky-accent-ivory {
+    background: linear-gradient(170deg, #f3efd8 0%, #e7e1bf 100%);
+    border: 1px solid rgba(176, 164, 118, 0.32);
+  }
+
+  .sticky-accent-note:hover,
+  .sticky-accent-note:focus-visible,
+  .sticky-accent-note.is-active {
+    transform: translate3d(0, -4px, 0) scale(1.06) rotate(0deg);
+    box-shadow:
+      0 18px 26px -8px rgba(15, 23, 42, 0.34),
+      0 0 0 1.5px var(--accent-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-mosaic-tile,
+    .sticky-mosaic-tile:hover,
+    .sticky-mosaic-tile.is-peeled,
+    .sticky-accent-note,
+    .sticky-accent-note:hover {
+      transform: rotate(var(--tile-rot, 0deg)) !important;
+      transition: box-shadow 0.2s ease !important;
+    }
+  }
+
+  .about-detail-ambient {
     background:
-      radial-gradient(circle at 18% 16%, rgba(124, 215, 237, 0.2) 0%, transparent 50%),
-      radial-gradient(circle at 82% 84%, rgba(206, 172, 219, 0.22) 0%, transparent 52%),
-      linear-gradient(155deg, #12213d 0%, #1c2f59 55%, #0e192e 100%);
+      radial-gradient(circle at 84% 16%, rgba(124, 215, 237, 0.14) 0%, transparent 44%),
+      radial-gradient(circle at 18% 82%, rgba(169, 162, 222, 0.12) 0%, transparent 42%);
+  }
+
+  html[data-theme="dark"] .about-detail-ambient {
+    background:
+      radial-gradient(circle at 84% 16%, rgba(124, 215, 237, 0.1) 0%, transparent 44%),
+      radial-gradient(circle at 18% 82%, rgba(169, 162, 222, 0.09) 0%, transparent 42%);
+  }
+
+  .about-detail-tab {
+    background-color: transparent;
+    border: 1px solid rgba(123, 147, 189, 0.34);
+    color: var(--text-secondary);
+    transition:
+      background-color 0.22s ease,
+      color 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .about-detail-tab:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .about-detail-tab.is-active {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+  }
+
+  html[data-theme="dark"] .about-detail-tab {
+    border-color: rgba(167, 196, 232, 0.24);
+  }
+
+  .about-detail-tool-chip {
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(123, 147, 189, 0.32);
+    color: var(--text-primary);
+    box-shadow: 0 4px 12px -8px rgba(20, 29, 46, 0.2);
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .about-detail-tool-chip:hover,
+  .about-detail-tool-chip.is-selected {
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--accent-primary);
+  }
+
+  html[data-theme="dark"] .about-detail-tool-chip {
+    background-color: rgba(22, 35, 58, 0.86);
+    border-color: rgba(167, 196, 232, 0.24);
+    box-shadow: 0 6px 14px -8px rgba(2, 6, 14, 0.55);
   }
 
   .about-connect-dot-loc {
